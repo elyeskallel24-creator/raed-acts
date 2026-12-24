@@ -203,6 +203,7 @@
             .cali-ghost,.cali-torso-lean,.cali-leg-tuck,.cali-lever-body,.cali-pull-arms,.cali-dragon-swing,.cali-flag-hold,.cali-nordic-drop,.cali-hspu-dip,.cali-squat-depth { animation: none; }
         }
 </style>
+<script src="https://unpkg.com/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js" type="module"></script>
 </head>
 <body class="min-h-screen flex flex-col bg-loam-900 text-bone selection:bg-terracotta-500/30 selection:text-bone">
 
@@ -1720,121 +1721,53 @@
             });
             renderCaliProgram();
         }
-        function buildCaliRigSvg(label, large) {
-            const s = (label || '').toLowerCase();
-            const wClass = large ? 'w-full h-44' : 'w-24 h-14';
-            let stroke = '#e07a5f', tag = 'TECHNIQUE', phase = 'Controlled tempo', scene = '';
+        const CALI_MEDIA_MAP = {
+            planche: { lottie: './assets/cali/planche.lottie', gif: '', query: 'push up', tag: 'PLANCHE' },
+            lever:   { lottie: './assets/cali/front-lever.lottie', gif: '', query: 'pull up', tag: 'FRONT LEVER' },
+            mu:      { lottie: './assets/cali/muscle-up.lottie', gif: '', query: 'muscle up', tag: 'MUSCLE-UP' },
+            dragon:  { lottie: './assets/cali/dragon-flag.lottie', gif: '', query: 'leg raise', tag: 'DRAGON FLAG' },
+            flag:    { lottie: './assets/cali/human-flag.lottie', gif: '', query: 'side plank', tag: 'HUMAN FLAG' },
+            nordic:  { lottie: './assets/cali/nordic-curl.lottie', gif: '', query: 'hamstring curl', tag: 'NORDIC' },
+            hspu:    { lottie: './assets/cali/hspu.lottie', gif: '', query: 'pike push up', tag: 'HSPU' }
+        };
+        const caliGifCache = new Map();
 
-            if (s.includes('planche')) {
-                stroke = '#e07a5f';
-                const tucked = s.includes('tuck');
-                tag = tucked ? 'TUCK PLANCHE' : (s.includes('straddle') ? 'STRADDLE PLANCHE' : 'FULL PLANCHE');
-                phase = 'Lean forward • Protract • Lock elbows';
-                scene = `
-                    <line x1="8" y1="60" x2="112" y2="60" stroke="#57534e" stroke-width="2.2"/>
-                    <line x1="34" y1="36" x2="96" y2="36" stroke="#e07a5f" stroke-width="2" class="cali-ghost"/>
-                    <g class="cali-torso-lean" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <line x1="68" y1="36" x2="68" y2="59"/>
-                        <line x1="42" y1="36" x2="72" y2="36"/>
-                        <circle cx="78" cy="34" r="4.2" fill="${stroke}" stroke="none"/>
-                        ${tucked
-                            ? '<path d="M42 36 L27 46 L35 55"/><path d="M42 36 L31 49 L39 57"/>'
-                            : '<line x1="42" y1="36" x2="14" y2="36"/><line x1="42" y1="36" x2="16" y2="42"/>'}
-                    </g>`;
-            } else if (s.includes('flag')) {
-                stroke = '#e9c46a'; tag = 'HUMAN FLAG'; phase = 'Bottom push • Top pull • Straight line';
-                scene = `
-                    <line x1="26" y1="6" x2="26" y2="64" stroke="#a8a29e" stroke-width="3.4" stroke-linecap="round"/>
-                    <line x1="26" y1="22" x2="104" y2="22" stroke="#e9c46a" stroke-width="2" class="cali-ghost"/>
-                    <g class="cali-flag-hold" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <line x1="26" y1="52" x2="46" y2="52"/>
-                        <line x1="26" y1="30" x2="48" y2="30"/>
-                        <line x1="46" y1="30" x2="46" y2="52"/>
-                        <line x1="46" y1="30" x2="46" y2="6"/>
-                        <circle cx="46" cy="2" r="3.8" fill="${stroke}" stroke="none"/>
-                    </g>`;
-            } else if (s.includes('dragon') || s.includes('hollow')) {
-                stroke = '#e9c46a';
-                tag = s.includes('hollow') ? 'HOLLOW HOLD' : 'DRAGON FLAG';
-                phase = 'Pivot at shoulders • Ribcage locked';
-                scene = `
-                    <line x1="12" y1="60" x2="108" y2="60" stroke="#57534e" stroke-width="2.2"/>
-                    <line x1="36" y1="54" x2="96" y2="16" stroke="#e9c46a" stroke-width="2" class="cali-ghost"/>
-                    <g class="cali-dragon-swing" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <line x1="36" y1="54" x2="36" y2="16"/>
-                        <circle cx="36" cy="10" r="4" fill="${stroke}" stroke="none"/>
-                        <line x1="36" y1="38" x2="54" y2="48"/>
-                    </g>`;
-            } else if (s.includes('mu') || s.includes('muscle')) {
-                stroke = '#84a98c'; tag = 'MUSCLE-UP'; phase = 'High pull • Transition • Dip lock';
-                scene = `
-                    <line x1="16" y1="22" x2="104" y2="22" stroke="#84a98c" stroke-width="3" stroke-linecap="round"/>
-                    <g class="cali-pull-arms" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <path d="M44 22 L60 34 L76 22"/>
-                        <line x1="60" y1="34" x2="60" y2="52"/>
-                        <circle cx="60" cy="14" r="4" fill="${stroke}" stroke="none"/>
-                        <line x1="60" y1="52" x2="54" y2="64"/><line x1="60" y1="52" x2="66" y2="64"/>
-                    </g>`;
-            } else if (s.includes('lever') || s.includes('pull') || s.includes('row')) {
-                stroke = '#84a98c';
-                const isLever = s.includes('lever');
-                tag = isLever ? 'FRONT LEVER' : 'PULL / ROW';
-                phase = isLever ? 'Depress lats • Horizontal hips' : 'Scapula retract • Chest to bar';
-                scene = `
-                    <line x1="14" y1="12" x2="106" y2="12" stroke="#84a98c" stroke-width="3" stroke-linecap="round"/>
-                    ${isLever ? `
-                        <g class="cali-lever-body" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                            <line x1="48" y1="12" x2="48" y2="34"/>
-                            <line x1="76" y1="12" x2="76" y2="34"/>
-                            <line x1="36" y1="34" x2="84" y2="34"/>
-                            <circle cx="29" cy="34" r="4" fill="${stroke}" stroke="none"/>
-                            <line x1="84" y1="34" x2="108" y2="34"/>
-                        </g>` : `
-                        <g class="cali-pull-arms" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                            <path d="M46 12 L60 28 L74 12"/>
-                            <line x1="60" y1="28" x2="60" y2="48"/>
-                            <circle cx="60" cy="21" r="3.8" fill="${stroke}" stroke="none"/>
-                            <line x1="60" y1="48" x2="54" y2="63"/><line x1="60" y1="48" x2="66" y2="63"/>
-                        </g>`}`;
-            } else if (s.includes('nordic') || s.includes('curl') || s.includes('ham')) {
-                stroke = '#84a98c'; tag = 'NORDIC CURL'; phase = 'Eccentric lowering • Hamstring tension';
-                scene = `
-                    <line x1="10" y1="60" x2="110" y2="60" stroke="#57534e" stroke-width="2.2"/>
-                    <rect x="24" y="53" width="22" height="7" rx="2" fill="#a8a29e"/>
-                    <g class="cali-nordic-drop" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <line x1="36" y1="53" x2="36" y2="18"/>
-                        <circle cx="36" cy="12" r="4" fill="${stroke}" stroke="none"/>
-                    </g>`;
-            } else if (s.includes('hspu') || s.includes('handstand') || s.includes('pike')) {
-                stroke = '#e07a5f'; tag = 'HSPU / PRESS'; phase = 'Tripod balance • Controlled descent';
-                scene = `
-                    <line x1="94" y1="8" x2="94" y2="62" stroke="#57534e" stroke-width="2.4"/>
-                    <line x1="14" y1="62" x2="106" y2="62" stroke="#57534e" stroke-width="2.2"/>
-                    <g class="cali-hspu-dip" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <path d="M52 62 L66 44 L80 62"/>
-                        <line x1="66" y1="44" x2="66" y2="22"/>
-                        <circle cx="66" cy="54" r="3.9" fill="${stroke}" stroke="none"/>
-                        <line x1="66" y1="22" x2="60" y2="10"/><line x1="66" y1="22" x2="72" y2="10"/>
-                    </g>`;
-            } else {
-                stroke = '#e07a5f'; tag = 'LOWER BODY'; phase = 'Brace core • Knee tracking • Drive';
-                scene = `
-                    <line x1="12" y1="61" x2="108" y2="61" stroke="#57534e" stroke-width="2.2"/>
-                    <g class="cali-squat-depth" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <circle cx="60" cy="15" r="4" fill="${stroke}" stroke="none"/>
-                        <line x1="60" y1="20" x2="60" y2="39"/>
-                        <path d="M60 39 L44 49 L46 61"/><path d="M60 39 L76 49 L74 61"/>
-                    </g>`;
-            }
-            return { svg: `<svg viewBox="0 0 120 70" class="${wClass}" aria-hidden="true">${scene}</svg>`, tag, phase };
+        function resolveCaliKey(label) {
+            const s = (label || '').toLowerCase();
+            if (s.includes('planche')) return 'planche';
+            if (s.includes('mu') || s.includes('muscle')) return 'mu';
+            if (s.includes('lever') || s.includes('pull') || s.includes('row')) return 'lever';
+            if (s.includes('flag')) return 'flag';
+            if (s.includes('dragon') || s.includes('hollow')) return 'dragon';
+            if (s.includes('nordic') || s.includes('curl')) return 'nordic';
+            if (s.includes('hspu') || s.includes('handstand') || s.includes('pike')) return 'hspu';
+            return 'planche';
         }
+
         function getCaliMoveAnim(label) {
-            const rig = buildCaliRigSvg(label, false);
+            const key = resolveCaliKey(label);
+            const cfg = CALI_MEDIA_MAP[key];
             const safeLabel = String(label || '').replace(/'/g, '&#39;');
-            return `<span role="button" tabindex="0" onclick="event.stopPropagation(); openCaliMoveModal('${safeLabel}');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openCaliMoveModal('${safeLabel}');}" title="Inspect move animation" class="w-24 shrink-0 rounded-xl bg-loam-950/95 border border-loam-700/90 hover:border-terracotta-400/70 flex flex-col items-center justify-center overflow-hidden p-1 transition">${rig.svg}<span class="text-[8px] font-mono tracking-wider text-stonewarm leading-none mt-0.5">${rig.tag}</span></span>`;
+            return `<span role="button" tabindex="0" onclick="event.stopPropagation(); openCaliMoveModal('${safeLabel}');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openCaliMoveModal('${safeLabel}');}" title="Open move animation" class="px-2.5 py-1.5 shrink-0 rounded-xl bg-loam-950 border border-loam-700 hover:border-terracotta-400 text-[10px] font-mono uppercase text-terracotta-400 transition">▶ ${cfg.tag}</span>`;
         }
-        function openCaliMoveModal(label) {
-            const rig = buildCaliRigSvg(label, true);
+
+        async function fetchExerciseDbGif(query) {
+            if (caliGifCache.has(query)) return caliGifCache.get(query);
+            try {
+                const res = await fetch(`https://oss.exercisedb.dev/api/v1/exercises/search?q=${encodeURIComponent(query)}&limit=1`);
+                if (!res.ok) return '';
+                const json = await res.json();
+                const url = json?.data?.[0]?.gifUrl || '';
+                caliGifCache.set(query, url);
+                return url;
+            } catch {
+                return '';
+            }
+        }
+
+        async function openCaliMoveModal(label) {
+            const key = resolveCaliKey(label);
+            const cfg = CALI_MEDIA_MAP[key];
             let modal = document.getElementById('cali-move-modal');
             if (!modal) {
                 modal = document.createElement('div');
@@ -1849,17 +1782,31 @@
                         </div>
                         <button onclick="closeCaliMoveModal()" class="px-2.5 py-1 rounded-lg bg-loam-900 text-stonewarm hover:text-bone text-xs border border-loam-700">Close</button>
                     </div>
-                    <div id="cali-modal-svg" class="rounded-xl bg-loam-950 border border-loam-700/80 p-3"></div>
-                    <p id="cali-modal-phase" class="text-xs text-stonewarm"></p>
+                    <div id="cali-modal-media" class="rounded-xl bg-loam-950 border border-loam-700/80 p-3 min-h-[200px] flex items-center justify-center text-xs text-stonewarm"></div>
+                    <p class="text-[11px] text-stonewarm">Drop <code class="text-bone">assets/cali/*.lottie</code> files or set URLs in <code class="text-bone">CALI_MEDIA_MAP</code> for local offline playback.</p>
                 </div>`;
                 document.body.appendChild(modal);
             }
-            document.getElementById('cali-modal-tag').textContent = rig.tag;
+            document.getElementById('cali-modal-tag').textContent = cfg.tag;
             document.getElementById('cali-modal-title').textContent = label;
-            document.getElementById('cali-modal-svg').innerHTML = rig.svg;
-            document.getElementById('cali-modal-phase').textContent = rig.phase;
+            const mediaEl = document.getElementById('cali-modal-media');
+            mediaEl.innerHTML = `<dotlottie-wc src="${cfg.lottie}" autoplay loop style="width:220px;height:220px;"></dotlottie-wc>`;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+
+            const player = mediaEl.querySelector('dotlottie-wc');
+            const fallbackGif = async () => {
+                const gifUrl = cfg.gif || await fetchExerciseDbGif(cfg.query);
+                if (gifUrl) {
+                    mediaEl.innerHTML = `<img src="${gifUrl}" alt="${label}" class="max-h-56 rounded-lg object-contain" />`;
+                } else {
+                    mediaEl.innerHTML = `<span>No local <code>.lottie</code> found at <code>${cfg.lottie}</code> and external fallback unavailable.</span>`;
+                }
+            };
+            if (player) player.addEventListener('error', fallbackGif, { once: true });
+            setTimeout(() => {
+                if (mediaEl.querySelector('dotlottie-wc') && !mediaEl.querySelector('canvas')) fallbackGif();
+            }, 1500);
         }
         function closeCaliMoveModal() {
             const modal = document.getElementById('cali-move-modal');
