@@ -1301,11 +1301,48 @@
             renderCurrentCard();
         }
         function speakCurrentWord() { if (currentCard) speakText(currentCard.word); }
+        function pickMaleEnglishVoice() {
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || !voices.length) return null;
+            const enVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
+            if (!enVoices.length) return null;
+            const maleHints = /\b(david|mark|guy|daniel|george|oliver|arthur|alex|fred|tom|james|ryan|brian|christopher|eric|andrew|nathan|liam|aaron|gordon|rishi|lee|google uk english male|microsoft (david|mark|guy|ryan|george|andrew|brian|christopher|eric))\b/i;
+            const femaleHints = /\b(zira|susan|hazel|linda|samantha|karen|moira|tessa|victoria|serena|martha|aria|jenny|ava|emma|sonia|libby|natasha|google us english|google uk english female|microsoft (zira|hazel|susan|aria|jenny|sonia|libby|natasha))\b/i;
+            return (
+                enVoices.find(v => /en-us/i.test(v.lang) && maleHints.test(v.name)) ||
+                enVoices.find(v => maleHints.test(v.name)) ||
+                enVoices.find(v => /en-us/i.test(v.lang) && !femaleHints.test(v.name)) ||
+                enVoices.find(v => !femaleHints.test(v.name)) ||
+                enVoices.find(v => /en-us/i.test(v.lang)) ||
+                enVoices[0]
+            );
+        }
         function speakText(text) {
             if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
-            window.speechSynthesis.speak(u);
+            const synth = window.speechSynthesis;
+            synth.cancel();
+            const doSpeak = () => {
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = 0.9;
+                const voice = pickMaleEnglishVoice();
+                if (voice) {
+                    u.voice = voice;
+                    u.lang = voice.lang || 'en-US';
+                    const isLikelyMale = /\b(david|mark|guy|daniel|george|oliver|arthur|alex|fred|tom|james|ryan|brian|christopher|eric|andrew|nathan|liam|aaron|gordon|rishi|lee|male)\b/i.test(voice.name);
+                    u.pitch = isLikelyMale ? 1.0 : 0.72;
+                } else {
+                    u.pitch = 0.72;
+                }
+                synth.speak(u);
+            };
+            if (synth.getVoices().length) {
+                doSpeak();
+            } else {
+                const onReady = () => { synth.removeEventListener('voiceschanged', onReady); doSpeak(); };
+                synth.addEventListener('voiceschanged', onReady);
+                setTimeout(doSpeak, 150);
+            }
         }
         function setupKeyboardShortcuts() {
             document.addEventListener('keydown', e => {
