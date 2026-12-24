@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+            if (typeof scheduleAutoSync === 'function') scheduleAutoSync();<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -1062,15 +1063,26 @@
         // Table: raed_acts_state (id text primary key, state_json jsonb, updated_at timestamptz)
         // ============================================================
         function loadSyncConfig() {
+            syncConfig = {
+                url: DEFAULT_SUPABASE_URL,
+                key: DEFAULT_SUPABASE_ANON_KEY,
+                enabled: true
+            };
             try {
                 const raw = localStorage.getItem(SYNC_CFG_KEY);
                 if (raw) {
-                    syncConfig = JSON.parse(raw);
+                    const parsed = JSON.parse(raw);
+                    if (parsed.url) syncConfig.url = parsed.url;
+                    if (parsed.key) syncConfig.key = parsed.key;
                 }
-                document.getElementById('cfg-sb-url').value = syncConfig.url || '';
-                document.getElementById('cfg-sb-key').value = syncConfig.key || '';
-                document.getElementById('cfg-sb-enabled').checked = Boolean(syncConfig.enabled);
-            } catch (e) {}
+                localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+                const u = document.getElementById('cfg-sb-url');
+                const k = document.getElementById('cfg-sb-key');
+                const e = document.getElementById('cfg-sb-enabled');
+                if (u) u.value = syncConfig.url;
+                if (k) k.value = syncConfig.key;
+                if (e) e.checked = true;
+            } catch (err) {}
         }
 
         function initSupabase() {
@@ -1833,6 +1845,20 @@
             setupConfirmModal();
         }
 
+        let autoSyncTimer = null;
+        function scheduleAutoSync() {
+            clearTimeout(autoSyncTimer);
+            const label = document.getElementById('sync-label');
+            if (label && supabaseClient) label.textContent = 'Saving...';
+            autoSyncTimer = setTimeout(() => {
+                syncToSupabase();
+            }, 400);
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && supabaseClient) {
+                loadFromSupabase(true);
+            }
+        });
         window.onload = init;
     </script>
 </body>
