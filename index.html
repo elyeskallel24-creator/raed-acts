@@ -1,5 +1,5 @@
 
-            if (typeof scheduleAutoSync === 'function') scheduleAutoSync();<!DOCTYPE html>
+            <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -1046,12 +1046,12 @@
         function saveState(shouldSync = true) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (typeof scheduleAutoSync === 'function') scheduleAutoSync();
                 if (shouldSync && supabaseClient && syncConfig.enabled) {
                     clearTimeout(syncTimeout);
                     syncTimeout = setTimeout(syncToSupabase, 800);
                 
-            if (typeof scheduleAutoSync === 'function') scheduleAutoSync();
-        }
+                    }
             } catch (e) {
                 console.error('Failed to save state:', e);
             }
@@ -1142,6 +1142,7 @@
                 if (data && data.state_json) {
                     state = data.state_json;
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (typeof scheduleAutoSync === 'function') scheduleAutoSync();
                     buildSessionQueue();
                     updateStats();
                     renderCurrentCard();
