@@ -1575,8 +1575,8 @@
         function triggerCatCelebration(title, sub) {
             const ov = document.getElementById('cat-overlay');
             const card = document.getElementById('cat-card');
-            document.getElementById('cat-message').textContent = title;
-            document.getElementById('cat-submessage').textContent = sub;
+            const msgEl = document.getElementById('cat-message'); msgEl.textContent = title || ''; msgEl.classList.toggle('hidden', !title);
+            const subEl = document.getElementById('cat-submessage'); subEl.textContent = sub || ''; subEl.classList.toggle('hidden', !sub);
             ov.classList.remove('hidden'); ov.classList.add('flex');
             card.classList.remove('cat-overlay-active');
             void card.offsetWidth;
