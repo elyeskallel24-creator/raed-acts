@@ -1724,6 +1724,22 @@
             setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
         }
         function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function init() {
+            loadLocalState();
+            loadSyncConfig();
+            initSupabase();
+            buildSessionQueue();
+            updateStats();
+            renderCurrentCard();
+            renderWordBank();
+            renderHabits();
+            renderWater();
+            renderSkillTrees();
+            renderCaliProgram();
+            renderCaliLogs();
+            setupKeyboardShortcuts();
+            setupConfirmModal();
+        }
 
         window.onload = init;
     </script>
