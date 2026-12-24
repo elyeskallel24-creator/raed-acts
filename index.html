@@ -1795,11 +1795,11 @@
             modal.classList.add('flex');
 
             const candidates = [
-                { type: 'video', url: `${base}.mp4` },
-                { type: 'video', url: `${base}.webm` },
-                { type: 'img', url: `${base}.gif` },
-                { type: 'img', url: `${base}.webp` },
-                { type: 'lottie', url: `${base}.lottie` }
+                { type: 'video', url: `${base}.mp4`, mime: 'video/' },
+                { type: 'video', url: `${base}.webm`, mime: 'video/' },
+                { type: 'img', url: `${base}.gif`, mime: 'image/gif' },
+                { type: 'img', url: `${base}.webp`, mime: 'image/webp' },
+                { type: 'lottie', url: `${base}.lottie`, mime: '' }
             ];
             for (const c of candidates) {
                 try {
@@ -1807,11 +1807,12 @@
                     const timer = setTimeout(() => ctrl.abort(), 1800);
                     const res = await fetch(c.url, { method: 'GET', cache: 'no-store', signal: ctrl.signal });
                     clearTimeout(timer);
-                    if (res.ok) {
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (res.ok && !ct.includes('text/html') && (!c.mime || ct.includes(c.mime) || c.type === 'lottie')) {
                         if (c.type === 'video') {
-                            mediaEl.innerHTML = `<video src="${c.url}" autoplay loop muted playsinline controls class="max-h-60 w-full rounded-lg object-contain"></video>`;
+                            mediaEl.innerHTML = `<video src="${c.url}" autoplay loop muted playsinline controls onerror="this.parentElement.innerHTML='Invalid video file'" class="max-h-60 w-full rounded-lg object-contain"></video>`;
                         } else if (c.type === 'img') {
-                            mediaEl.innerHTML = `<img src="${c.url}" alt="${label}" class="max-h-60 rounded-lg object-contain" />`;
+                            mediaEl.innerHTML = `<img src="${c.url}" alt="${label}" onerror="this.parentElement.innerHTML='Invalid image file'" class="max-h-60 rounded-lg object-contain" />`;
                         } else {
                             mediaEl.innerHTML = `<dotlottie-wc src="${c.url}" autoplay loop style="width:220px;height:220px;"></dotlottie-wc>`;
                         }
