@@ -1768,6 +1768,7 @@
         async function openCaliMoveModal(label) {
             const key = resolveCaliKey(label);
             const cfg = CALI_MEDIA_MAP[key];
+            const base = cfg.lottie.replace(/\.lottie$/i, '');
             let modal = document.getElementById('cali-move-modal');
             if (!modal) {
                 modal = document.createElement('div');
@@ -1782,31 +1783,40 @@
                         </div>
                         <button onclick="closeCaliMoveModal()" class="px-2.5 py-1 rounded-lg bg-loam-900 text-stonewarm hover:text-bone text-xs border border-loam-700">Close</button>
                     </div>
-                    <div id="cali-modal-media" class="rounded-xl bg-loam-950 border border-loam-700/80 p-3 min-h-[200px] flex items-center justify-center text-xs text-stonewarm"></div>
-                    <p class="text-[11px] text-stonewarm">Drop <code class="text-bone">assets/cali/*.lottie</code> files or set URLs in <code class="text-bone">CALI_MEDIA_MAP</code> for local offline playback.</p>
+                    <div id="cali-modal-media" class="rounded-xl bg-loam-950 border border-loam-700/80 p-3 min-h-[220px] flex items-center justify-center text-xs text-stonewarm text-center"></div>
                 </div>`;
                 document.body.appendChild(modal);
             }
             document.getElementById('cali-modal-tag').textContent = cfg.tag;
             document.getElementById('cali-modal-title').textContent = label;
             const mediaEl = document.getElementById('cali-modal-media');
-            mediaEl.innerHTML = `<dotlottie-wc src="${cfg.lottie}" autoplay loop style="width:220px;height:220px;"></dotlottie-wc>`;
+            mediaEl.innerHTML = '<span>Loading animation...</span>';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            const player = mediaEl.querySelector('dotlottie-wc');
-            const fallbackGif = async () => {
-                const gifUrl = cfg.gif || await fetchExerciseDbGif(cfg.query);
-                if (gifUrl) {
-                    mediaEl.innerHTML = `<img src="${gifUrl}" alt="${label}" class="max-h-56 rounded-lg object-contain" />`;
-                } else {
-                    mediaEl.innerHTML = `<span>No local <code>.lottie</code> found at <code>${cfg.lottie}</code> and external fallback unavailable.</span>`;
-                }
-            };
-            if (player) player.addEventListener('error', fallbackGif, { once: true });
-            setTimeout(() => {
-                if (mediaEl.querySelector('dotlottie-wc') && !mediaEl.querySelector('canvas')) fallbackGif();
-            }, 1500);
+            const candidates = [
+                { type: 'video', url: `${base}.mp4` },
+                { type: 'video', url: `${base}.webm` },
+                { type: 'img', url: `${base}.gif` },
+                { type: 'img', url: `${base}.webp` },
+                { type: 'lottie', url: `${base}.lottie` }
+            ];
+            for (const c of candidates) {
+                try {
+                    const res = await fetch(c.url, { method: 'HEAD' });
+                    if (res.ok) {
+                        if (c.type === 'video') {
+                            mediaEl.innerHTML = `<video src="${c.url}" autoplay loop muted playsinline class="max-h-60 w-full rounded-lg object-contain"></video>`;
+                        } else if (c.type === 'img') {
+                            mediaEl.innerHTML = `<img src="${c.url}" alt="${label}" class="max-h-60 rounded-lg object-contain" />`;
+                        } else {
+                            mediaEl.innerHTML = `<dotlottie-wc src="${c.url}" autoplay loop style="width:220px;height:220px;"></dotlottie-wc>`;
+                        }
+                        return;
+                    }
+                } catch {}
+            }
+            mediaEl.innerHTML = `<span>No local animation yet.<br/>Add <code>${base}.mp4</code>, <code>.gif</code>, <code>.webp</code>, or <code>.lottie</code> to the repo.</span>`;
         }
         function closeCaliMoveModal() {
             const modal = document.getElementById('cali-move-modal');
