@@ -179,17 +179,23 @@
 
         /* Prevent horizontal overflow on mobile */
         html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
-            @keyframes caliPlanche { 0%,100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(4px) rotate(10deg); } }
-        @keyframes caliLever { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
-        @keyframes caliDragon { 0%,100% { transform: rotate(-28deg); } 50% { transform: rotate(6deg); } }
-        @keyframes caliPress { 0%,100% { transform: translateY(3px); } 50% { transform: translateY(-3px); } }
-        @keyframes caliNordic { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-24deg); } }
-        .cali-anim-planche { transform-origin: 22px 16px; animation: caliPlanche 2.2s ease-in-out infinite; }
-        .cali-anim-lever { transform-origin: 18px 8px; animation: caliLever 2.0s ease-in-out infinite; }
-        .cali-anim-dragon { transform-origin: 10px 18px; animation: caliDragon 2.6s ease-in-out infinite; }
-        .cali-anim-press { animation: caliPress 1.6s ease-in-out infinite; }
-        .cali-anim-nordic { transform-origin: 12px 20px; animation: caliNordic 2.2s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .cali-anim-planche, .cali-anim-lever, .cali-anim-dragon, .cali-anim-press, .cali-anim-nordic { animation: none; } }
+            @keyframes rigPlanche { 0%,100% { transform: translate(0,0) rotate(-3deg); } 50% { transform: translate(4px,1px) rotate(6deg); } }
+        @keyframes rigLever { 0%,100% { transform: translateY(1px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+        @keyframes rigMuscleUp { 0%,100% { transform: translateY(5px); } 50% { transform: translateY(-6px); } }
+        @keyframes rigDragon { 0%,100% { transform: rotate(-52deg); } 50% { transform: rotate(-8deg); } }
+        @keyframes rigFlag { 0%,100% { transform: rotate(-68deg); } 50% { transform: rotate(-84deg); } }
+        @keyframes rigHspu { 0%,100% { transform: translateY(5px); } 50% { transform: translateY(-3px); } }
+        @keyframes rigNordic { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-42deg); } }
+        @keyframes rigSquat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+        .rig-planche { transform-origin: 26px 26px; animation: rigPlanche 2.2s ease-in-out infinite; }
+        .rig-lever { transform-origin: 28px 13px; animation: rigLever 2.1s ease-in-out infinite; }
+        .rig-mu { animation: rigMuscleUp 2.0s ease-in-out infinite; }
+        .rig-dragon { transform-origin: 18px 34px; animation: rigDragon 2.8s ease-in-out infinite; }
+        .rig-flag { transform-origin: 14px 33px; animation: rigFlag 2.4s ease-in-out infinite; }
+        .rig-hspu { animation: rigHspu 1.8s ease-in-out infinite; }
+        .rig-nordic { transform-origin: 22px 34px; animation: rigNordic 2.4s ease-in-out infinite; }
+        .rig-squat { animation: rigSquat 1.8s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .rig-planche,.rig-lever,.rig-mu,.rig-dragon,.rig-flag,.rig-hspu,.rig-nordic,.rig-squat { animation: none; } }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-loam-900 text-bone selection:bg-terracotta-500/30 selection:text-bone">
@@ -1710,12 +1716,86 @@
         }
         function getCaliMoveAnim(label) {
             const s = (label || '').toLowerCase();
-            let cls = 'cali-anim-press', stroke = '#e07a5f', bar = '';
-            if (s.includes('planche')) { cls = 'cali-anim-planche'; stroke = '#e07a5f'; bar = '<line x1="4" y1="24" x2="36" y2="24" stroke="#57534e" stroke-width="2" stroke-linecap="round"/>'; }
-            else if (s.includes('lever') || s.includes('pull') || s.includes('row') || s.includes('mu')) { cls = 'cali-anim-lever'; stroke = '#84a98c'; bar = '<line x1="4" y1="5" x2="36" y2="5" stroke="#84a98c" stroke-width="2" stroke-linecap="round"/>'; }
-            else if (s.includes('dragon') || s.includes('hollow') || s.includes('flag') || s.includes('core')) { cls = 'cali-anim-dragon'; stroke = '#e9c46a'; bar = '<line x1="6" y1="22" x2="18" y2="22" stroke="#57534e" stroke-width="2" stroke-linecap="round"/>'; }
-            else if (s.includes('nordic') || s.includes('curl') || s.includes('squat') || s.includes('leg')) { cls = 'cali-anim-nordic'; stroke = '#84a98c'; bar = '<line x1="4" y1="24" x2="36" y2="24" stroke="#57534e" stroke-width="2" stroke-linecap="round"/>'; }
-            return `<div class="w-11 h-8 shrink-0 rounded-lg bg-loam-900/90 border border-loam-700/80 flex items-center justify-center overflow-hidden" aria-hidden="true"><svg viewBox="0 0 40 28" class="w-10 h-7">${bar}<g class="${cls}" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="20" cy="10" r="2.3" fill="${stroke}" stroke="none"/><line x1="20" y1="12.5" x2="20" y2="19"/><line x1="20" y1="14" x2="13" y2="18"/><line x1="20" y1="14" x2="27" y2="18"/><line x1="20" y1="19" x2="15" y2="24"/><line x1="20" y1="19" x2="25" y2="24"/></g></svg></div>`;
+            let stroke = '#e07a5f', env = '', body = '', badge = '';
+
+            if (s.includes('planche')) {
+                stroke = '#e07a5f'; badge = 'PLANCHE';
+                const tucked = s.includes('tuck');
+                env = '<line x1="6" y1="38" x2="62" y2="38" stroke="#57534e" stroke-width="2" stroke-linecap="round"/>';
+                body = `<g class="rig-planche" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <line x1="26" y1="25" x2="26" y2="37"/>
+                    <line x1="26" y1="25" x2="47" y2="25"/>
+                    <circle cx="51" cy="24" r="3" fill="${stroke}" stroke="none"/>
+                    ${tucked
+                        ? '<path d="M26 25 L19 31 L24 35" />'
+                        : '<line x1="26" y1="25" x2="10" y2="25"/><line x1="26" y1="25" x2="11" y2="29"/>'}
+                </g>`;
+            } else if (s.includes('flag')) {
+                stroke = '#e9c46a'; badge = 'FLAG';
+                env = '<line x1="14" y1="6" x2="14" y2="40" stroke="#78716c" stroke-width="2.5" stroke-linecap="round"/>';
+                body = `<g class="rig-flag" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <line x1="14" y1="33" x2="23" y2="33"/>
+                    <line x1="14" y1="33" x2="14" y2="12"/>
+                    <circle cx="14" cy="8.5" r="2.8" fill="${stroke}" stroke="none"/>
+                    <line x1="14" y1="12" x2="14" y2="2"/>
+                </g>`;
+            } else if (s.includes('dragon') || s.includes('hollow')) {
+                stroke = '#e9c46a'; badge = s.includes('hollow') ? 'HOLLOW' : 'DRAGON';
+                env = '<line x1="8" y1="38" x2="32" y2="38" stroke="#57534e" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="36" r="2" fill="#a8a29e"/>';
+                body = `<g class="rig-dragon" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <line x1="18" y1="34" x2="18" y2="10"/>
+                    <circle cx="18" cy="6.5" r="2.8" fill="${stroke}" stroke="none"/>
+                    <line x1="18" y1="22" x2="26" y2="27"/>
+                </g>`;
+            } else if (s.includes('mu') || s.includes('muscle')) {
+                stroke = '#84a98c'; badge = 'MU';
+                env = '<line x1="10" y1="16" x2="58" y2="16" stroke="#84a98c" stroke-width="2.4" stroke-linecap="round"/>';
+                body = `<g class="rig-mu" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M26 16 L34 23 L42 16"/>
+                    <line x1="34" y1="23" x2="34" y2="34"/>
+                    <circle cx="34" cy="11" r="2.7" fill="${stroke}" stroke="none"/>
+                    <line x1="34" y1="34" x2="31" y2="41"/><line x1="34" y1="34" x2="37" y2="41"/>
+                </g>`;
+            } else if (s.includes('lever') || s.includes('pull') || s.includes('row')) {
+                stroke = '#84a98c'; badge = s.includes('lever') ? 'FL' : 'PULL';
+                const isLever = s.includes('lever');
+                env = '<line x1="10" y1="8" x2="58" y2="8" stroke="#84a98c" stroke-width="2.4" stroke-linecap="round"/>';
+                body = `<g class="rig-lever" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <line x1="28" y1="8" x2="28" y2="${isLever ? 22 : 16}"/>
+                    <line x1="42" y1="8" x2="42" y2="${isLever ? 22 : 16}"/>
+                    ${isLever
+                        ? `<line x1="24" y1="22" x2="46" y2="22"/><circle cx="20" cy="22" r="2.7" fill="${stroke}" stroke="none"/><line x1="46" y1="22" x2="60" y2="22"/>`
+                        : `<line x1="35" y1="16" x2="35" y2="31"/><circle cx="35" cy="12" r="2.6" fill="${stroke}" stroke="none"/><line x1="35" y1="31" x2="32" y2="40"/><line x1="35" y1="31" x2="38" y2="40"/>`}
+                </g>`;
+            } else if (s.includes('nordic') || s.includes('curl') || s.includes('ham')) {
+                stroke = '#84a98c'; badge = 'NORDIC';
+                env = '<line x1="6" y1="38" x2="62" y2="38" stroke="#57534e" stroke-width="2" stroke-linecap="round"/><rect x="14" y="34" width="12" height="4" rx="1" fill="#a8a29e"/>';
+                body = `<g class="rig-nordic" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <line x1="22" y1="34" x2="22" y2="12"/>
+                    <circle cx="22" cy="8.5" r="2.8" fill="${stroke}" stroke="none"/>
+                </g>`;
+            } else if (s.includes('hspu') || s.includes('handstand') || s.includes('pike')) {
+                stroke = '#e07a5f'; badge = 'HSPU';
+                env = '<line x1="48" y1="6" x2="48" y2="40" stroke="#57534e" stroke-width="2"/><line x1="12" y1="40" x2="56" y2="40" stroke="#57534e" stroke-width="2"/>';
+                body = `<g class="rig-hspu" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <line x1="28" y1="39" x2="34" y2="29"/><line x1="42" y1="39" x2="36" y2="29"/>
+                    <line x1="35" y1="29" x2="35" y2="14"/>
+                    <circle cx="35" cy="36" r="2.7" fill="${stroke}" stroke="none"/>
+                    <line x1="35" y1="14" x2="32" y2="7"/><line x1="35" y1="14" x2="38" y2="7"/>
+                </g>`;
+            } else {
+                stroke = '#e07a5f'; badge = 'MOVE';
+                env = '<line x1="8" y1="39" x2="60" y2="39" stroke="#57534e" stroke-width="2"/>';
+                body = `<g class="rig-squat" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <circle cx="34" cy="11" r="2.8" fill="${stroke}" stroke="none"/>
+                    <line x1="34" y1="14" x2="34" y2="26"/>
+                    <path d="M34 26 L25 32 L26 39"/><path d="M34 26 L43 32 L42 39"/>
+                </g>`;
+            }
+            return `<div class="w-16 h-11 shrink-0 rounded-xl bg-loam-950/90 border border-loam-700/80 flex flex-col items-center justify-center overflow-hidden px-0.5" aria-hidden="true">
+                <svg viewBox="0 0 68 42" class="w-15 h-9">${env}${body}</svg>
+                <span class="text-[8px] font-mono tracking-wider text-stonewarm -mt-1 leading-none">${badge}</span>
+            </div>`;
         }
         function renderCaliProgram() {
             const p = CALI_PROGRAMS[currentCaliSplit];
