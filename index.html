@@ -636,15 +636,6 @@
                     <div class="w-full h-3 bg-loam-950 rounded-full overflow-hidden border border-loam-700">
                         <div id="habit-progress-bar" class="h-full bg-sage-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
                     </div>
-                    <p class="text-xs text-stonewarm mt-2">Check off any habit to trigger the celebratory tabby cat!</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="triggerCatCelebration('Meow! You tested the cat!', 'Every habit check-off brings this buddy out.')" class="px-3.5 py-2 rounded-xl bg-loam-900 hover:bg-loam-700 border border-ochre-500/40 text-ochre-400 text-xs font-semibold transition">
-                        🐾 Test Cat
-                    </button>
-                    <button onclick="toggleCatSound()" id="cat-sound-btn" class="px-3 py-2 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-stonewarm text-xs font-medium transition">
-                        Sound: ON
-                    </button>
                 </div>
             </div>
 
@@ -1511,7 +1502,7 @@
         }
         function toggleCatSound() {
             catSoundEnabled = !catSoundEnabled;
-            document.getElementById('cat-sound-btn').textContent = `Sound: ${catSoundEnabled ? 'ON' : 'OFF'}`;
+            const el = document.getElementById('cat-sound-btn'); if (el) el.textContent = `Sound: ${catSoundEnabled ? 'ON' : 'OFF'}`;
         }
         function playChime() {
             if (!catSoundEnabled) return;
