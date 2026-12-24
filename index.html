@@ -1049,7 +1049,9 @@
                 if (shouldSync && supabaseClient && syncConfig.enabled) {
                     clearTimeout(syncTimeout);
                     syncTimeout = setTimeout(syncToSupabase, 800);
-                }
+                
+            if (typeof scheduleAutoSync === 'function') scheduleAutoSync();
+        }
             } catch (e) {
                 console.error('Failed to save state:', e);
             }
