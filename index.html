@@ -910,174 +910,61 @@
 
         const SKILL_TREES_DEF = [
             {
-                id: 'planche', title: 'Push / Planche', color: 'terracotta',
+                id: 'push_inter', title: 'Push / Handstand & Dips', color: 'terracotta',
                 levels: [
-                    { id: 'p1', name: 'Tuck Planche', target: '3 × 20s hold', cue: 'Protract scapula, lock elbows' },
-                    { id: 'p2', name: 'Advanced Tuck', target: '3 × 15s hold', cue: 'Flat back, hips shoulder height' },
-                    { id: 'p3', name: 'Straddle Planche', target: '3 × 10s hold', cue: 'Lean forward, squeeze glutes' },
-                    { id: 'p4', name: 'Full Planche', target: '1 × 8s hold', cue: 'Posterior pelvic tilt, hollow body' }
+                    { id: 'pi1', name: 'Pike Push-Ups', target: '3 × 10 reps', cue: 'Hips high, elbows tucked' },
+                    { id: 'pi2', name: 'Chest-to-Wall HSPU', target: '3 × 6 reps', cue: 'Controlled descent, lockout' },
+                    { id: 'pi3', name: 'Weighted / RTO Dips', target: '3 × 8 reps', cue: 'Slight lean, shoulders packed' },
+                    { id: 'pi4', name: 'Freestanding Handstand', target: '3 × 20s hold', cue: 'Finger balance, ribs stacked' }
                 ]
             },
             {
-                id: 'frontlever', title: 'Pull / Front Lever & MU', color: 'sage',
+                id: 'pull_inter', title: 'Pull / Bar Strength', color: 'sage',
                 levels: [
-                    { id: 'fl1', name: 'Tuck Front Lever', target: '3 × 20s hold', cue: 'Depress shoulders, straight arms' },
-                    { id: 'fl2', name: 'Adv Tuck FL', target: '3 × 15s hold', cue: 'Open hip angle, neutral spine' },
-                    { id: 'fl3', name: 'Straddle FL', target: '3 × 10s hold', cue: 'Lock knees, drive bar to hips' },
-                    { id: 'fl4', name: 'Full FL & Strict MU', target: '5s hold / 3 MU', cue: 'No kip, smooth transition' }
+                    { id: 'pu1', name: 'Strict Pull-Ups', target: '4 × 10 reps', cue: 'Dead hang, chin over bar' },
+                    { id: 'pu2', name: 'Archer Pull-Ups', target: '3 × 6 / side', cue: 'Keep working arm straight' },
+                    { id: 'pu3', name: 'L-Sit Pull-Ups', target: '3 × 7 reps', cue: 'Legs locked horizontal' },
+                    { id: 'pu4', name: 'Explosive Chest-to-Bar', target: '4 × 6 reps', cue: 'Fast pull, no kipping' }
                 ]
             },
             {
-                id: 'core', title: 'Core / Dragon & Human Flag', color: 'ochre',
+                id: 'core_legs_inter', title: 'Core & Single-Leg Strength', color: 'ochre',
                 levels: [
-                    { id: 'c1', name: 'Hollow Body Hold', target: '3 × 45s hold', cue: 'Lower back glued to floor' },
-                    { id: 'c2', name: 'Dragon Flag Negatives', target: '4 × 5 reps (5s)', cue: 'Lower body as one straight plank' },
-                    { id: 'c3', name: 'Full Dragon Flag', target: '3 × 6 reps', cue: 'Glutes squeezed, minimal arch' },
-                    { id: 'c4', name: 'Straddle/Full Human Flag', target: '3 × 6s hold', cue: 'Push bottom arm, pull top arm' }
-                ]
-            },
-            {
-                id: 'hspu', title: 'Vertical / Handstand Push-Up', color: 'river',
-                levels: [
-                    { id: 'hs1', name: 'Wall Handstand', target: '3 × 60s hold', cue: 'Stacked wrists, shoulders, hips' },
-                    { id: 'hs2', name: 'Chest-to-Wall Negatives', target: '4 × 4 reps (4s)', cue: 'Elbows tucked, head forward' },
-                    { id: 'hs3', name: 'Strict Wall HSPU', target: '4 × 6 reps', cue: 'Full ROM to floor and lockout' },
-                    { id: 'hs4', name: 'Freestanding HSPU', target: '3 × 3 reps', cue: 'Active fingers for balance' }
-                ]
-            },
-            {
-                id: 'legs', title: 'Legs / Pistol & Nordic', color: 'sage',
-                levels: [
-                    { id: 'l1', name: 'Assisted Pistol Squat', target: '3 × 8 / leg', cue: 'Control descent, keep heel flat' },
-                    { id: 'l2', name: 'Full Pistol Squat', target: '4 × 6 / leg', cue: 'Straight opposite leg, upright torso' },
-                    { id: 'l3', name: 'Shrimp Squat', target: '3 × 6 / leg', cue: 'Touch back knee gently to floor' },
-                    { id: 'l4', name: 'Nordic Curl Eccentric', target: '4 × 5 reps (5s)', cue: 'Hips extended, slow hamstring brake' }
+                    { id: 'cl1', name: 'Hanging Leg Raises', target: '3 × 12 reps', cue: 'Control swing, toes to bar' },
+                    { id: 'cl2', name: 'L-Sit Hold', target: '3 × 25s hold', cue: 'Depress shoulders, point toes' },
+                    { id: 'cl3', name: 'Nordic Curl Eccentrics', target: '3 × 6 reps', cue: '4s lower, catch smoothly' },
+                    { id: 'cl4', name: 'Pistol / Shrimp Squats', target: '3 × 6 / leg', cue: 'Knee tracks toes, tall chest' }
                 ]
             }
         ];
 
         const CALI_PROGRAMS = {
             ppl: {
-                title: 'Push / Pull / Legs Skill Split',
+                title: 'Intermediate Push / Pull / Legs',
                 exercises: [
-                    { name: 'Tuck / Adv Tuck Planche', sets: '4 sets × 12–20s', tempo: 'Isometric', rest: '120s' },
-                    { name: 'Strict Wall HSPU / Negatives', sets: '4 sets × 5–8 reps', tempo: '3-1-X-0', rest: '120s' },
-                    { name: 'Tuck / Straddle Front Lever', sets: '4 sets × 12–18s', tempo: 'Isometric', rest: '120s' },
-                    { name: 'Weighted / Archer Pull-Ups', sets: '4 sets × 6–8 reps', tempo: '2-1-X-1', rest: '90s' },
-                    { name: 'Full Pistol / Shrimp Squats', sets: '3 sets × 6–8 / leg', tempo: '3-1-1-0', rest: '90s' }
+                    { name: 'Pike Push-Ups', sets: '4 × 10', tempo: '3-1-1', rest: '90s' },
+                    { name: 'Archer Pull-Ups', sets: '4 × 6/side', tempo: '2-1-2', rest: '120s' },
+                    { name: 'Hanging Leg Raises', sets: '3 × 12', tempo: '2-1-2', rest: '75s' },
+                    { name: 'Pistol Squats', sets: '3 × 6/leg', tempo: '3-1-1', rest: '90s' }
                 ]
             },
             static: {
-                title: 'Static Holds Focus',
+                title: 'Intermediate Holds & Control',
                 exercises: [
-                    { name: 'Wall Handstand Balance', sets: '5 sets × 30–60s', tempo: 'Isometric', rest: '60s' },
-                    { name: 'Planche Lean Hold', sets: '4 sets × 25s', tempo: 'Isometric', rest: '90s' },
-                    { name: 'Front Lever Hold', sets: '5 sets × 10–15s', tempo: 'Isometric', rest: '120s' },
-                    { name: 'L-Sit / V-Sit on Parallettes', sets: '4 sets × 20s', tempo: 'Isometric', rest: '75s' },
-                    { name: 'Hollow Body Rock', sets: '3 sets × 40s', tempo: 'Controlled', rest: '60s' }
+                    { name: 'Freestanding Handstand', sets: '5 × 20s', tempo: 'Hold', rest: '90s' },
+                    { name: 'L-Sit Hold', sets: '4 × 25s', tempo: 'Hold', rest: '90s' },
+                    { name: 'Chest-to-Wall HSPU', sets: '3 × 6', tempo: '3-0-1', rest: '120s' }
                 ]
             },
             cond: {
-                title: 'Conditioning & Volume',
+                title: 'Intermediate Density & Eccentrics',
                 exercises: [
-                    { name: 'Explosive Chest-to-Bar Pull-Ups', sets: '4 sets × 8–10 reps', tempo: 'Explosive', rest: '90s' },
-                    { name: 'Ring / Parallel Bar Dips', sets: '4 sets × 12–15 reps', tempo: '2-0-1-0', rest: '75s' },
-                    { name: 'Dragon Flag Negatives', sets: '3 sets × 6 reps', tempo: '5s eccentric', rest: '90s' },
-                    { name: 'Nordic Hamstring Eccentrics', sets: '3 sets × 5 reps', tempo: '5s eccentric', rest: '90s' },
-                    { name: 'Burpee Muscle-Up / High Jump', sets: '3 sets × 10 reps', tempo: 'Fast', rest: '60s' }
+                    { name: 'Explosive Chest-to-Bar', sets: '5 × 6', tempo: 'Explosive', rest: '90s' },
+                    { name: 'Weighted / RTO Dips', sets: '4 × 8', tempo: '2-1-1', rest: '90s' },
+                    { name: 'Nordic Curl Eccentrics', sets: '3 × 6', tempo: '4-0-1', rest: '120s' }
                 ]
             }
         };
-
-        // Unified App State
-        let state = {
-            words: [],
-            meta: { streak: 0, lastStudyDate: null },
-            habits: [],
-            water: { goal: 2500, date: '', logs: [] },
-            cali: { skills: {}, logs: [] }
-        };
-
-        let supabaseClient = null;
-        let syncConfig = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY, enabled: true };
-        let syncTimeout = null;
-
-        let sessionQueue = [];
-        let currentCard = null;
-        let isFlipped = false;
-        let practiceAllMode = false;
-        let catSoundEnabled = true;
-        let currentCaliSplit = 'ppl';
-        let timerSeconds = 60;
-        let timerInitial = 60;
-        let timerInterval = null;
-        let confirmCallback = null;
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function init() {
-            loadLocalState();
-            loadSyncConfig();
-            initSupabase();
-            buildSessionQueue();
-            updateStats();
-            renderCurrentCard();
-            renderWordBank();
-            renderHabits();
-            renderWater();
-            renderSkillTrees();
-            renderCaliProgram();
-            renderCaliLogs();
-            setupKeyboardShortcuts();
-            setupConfirmModal();
-        }
-
-        function loadLocalState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state = {
-                        words: parsed.words || JSON.parse(JSON.stringify(DEFAULT_WORDS)),
-                        meta: parsed.meta || { streak: 0, lastStudyDate: null },
-                        habits: parsed.habits || JSON.parse(JSON.stringify(DEFAULT_HABITS)),
-                        water: parsed.water || { goal: 2500, date: getTodayStr(), logs: [] },
-                        cali: parsed.cali || { skills: {}, logs: [] }
-                    };
-                } else {
-                    state = {
-                        words: JSON.parse(JSON.stringify(DEFAULT_WORDS)),
-                        meta: { streak: 0, lastStudyDate: null },
-                        habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
-                        water: { goal: 2500, date: getTodayStr(), logs: [] },
-                        cali: { skills: {}, logs: [] }
-                    };
-                }
-                if (state.water.date !== getTodayStr()) {
-                    state.water.date = getTodayStr();
-                    state.water.logs = [];
-                }
-                checkStreakValidity();
-            } catch (e) {
-                console.error('Failed to load local state:', e);
-            }
-        }
-
-        function saveState(shouldSync = true) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                if (shouldSync && supabaseClient && syncConfig.enabled) {
-                    clearTimeout(syncTimeout);
-                    syncTimeout = setTimeout(syncToSupabase, 800);
-                }
-            } catch (e) {
-                console.error('Failed to save state:', e);
-            }
-        }
-
         // ============================================================
         // SUPABASE CLOUD SYNC FUNCTIONS
         // Table: raed_acts_state (id text primary key, state_json jsonb, updated_at timestamptz)
@@ -1721,25 +1608,24 @@
             renderCaliProgram();
         }
         const CALI_MEDIA_MAP = {
-            planche: { url: 'https://www.youtube.com/watch?v=M5il8Jpltt8', tag: 'PLANCHE' },
-            lever:   { url: 'https://www.youtube.com/watch?v=rx0vr-teG7M', tag: 'FRONT LEVER' },
-            mu:      { url: 'https://www.youtube.com/watch?v=_eQ2gw_Gg5Y', tag: 'MUSCLE-UP' },
-            dragon:  { url: 'https://www.youtube.com/watch?v=pvz7k5gO-DE', tag: 'DRAGON FLAG' },
-            flag:    { url: 'https://www.youtube.com/watch?v=ltBzeofggEM', tag: 'HUMAN FLAG' },
+            hspu:    { url: 'https://www.youtube.com/watch?v=h0HjqYRlXYg', tag: 'HSPU / PIKE' },
+            dips:    { url: 'https://www.youtube.com/watch?v=2z8JmcrW-As', tag: 'DIPS' },
+            pull:    { url: 'https://www.youtube.com/watch?v=eGo4IYlbE5g', tag: 'PULL-UPS' },
+            lsit:    { url: 'https://www.youtube.com/watch?v=IUZmnSOcTF0', tag: 'L-SIT' },
+            raises:  { url: 'https://www.youtube.com/watch?v=hdng3PLUS1k', tag: 'LEG RAISES' },
             nordic:  { url: 'https://www.youtube.com/watch?v=dJ8LBl3U85g', tag: 'NORDIC' },
-            hspu:    { url: 'https://www.youtube.com/watch?v=h0HjqYRlXYg', tag: 'HSPU' }
+            squat:   { url: 'https://www.youtube.com/watch?v=vq5-vdgJc0I', tag: 'PISTOL SQUAT' }
         };
 
         function resolveCaliKey(label) {
             const s = (label || '').toLowerCase();
-            if (s.includes('planche')) return 'planche';
-            if (s.includes('mu') || s.includes('muscle')) return 'mu';
-            if (s.includes('lever') || s.includes('pull') || s.includes('row')) return 'lever';
-            if (s.includes('flag')) return 'flag';
-            if (s.includes('dragon') || s.includes('hollow')) return 'dragon';
+            if (s.includes('pike') || s.includes('hspu') || s.includes('handstand')) return 'hspu';
+            if (s.includes('dip')) return 'dips';
+            if (s.includes('l-sit')) return 'lsit';
+            if (s.includes('pull') || s.includes('archer') || s.includes('chest-to-bar')) return 'pull';
+            if (s.includes('leg raise')) return 'raises';
             if (s.includes('nordic') || s.includes('curl')) return 'nordic';
-            if (s.includes('hspu') || s.includes('handstand') || s.includes('pike')) return 'hspu';
-            return 'planche';
+            return 'squat';
         }
 
         function getCaliMoveAnim(label) {
