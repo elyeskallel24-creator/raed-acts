@@ -966,6 +966,98 @@
             }
         };
         // ============================================================
+        let state = {
+            words: [],
+            meta: { streak: 0, lastStudyDate: null },
+            habits: [],
+            water: { goal: 2500, date: '', logs: [] },
+            cali: { skills: {}, logs: [] }
+        };
+
+        let supabaseClient = null;
+        let syncConfig = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY, enabled: false };
+        let syncTimeout = null;
+
+        let sessionQueue = [];
+        let currentCard = null;
+        let isFlipped = false;
+        let practiceAllMode = false;
+        let catSoundEnabled = true;
+        let currentCaliSplit = 'ppl';
+        let timerSeconds = 60;
+        let timerInitial = 60;
+        let timerInterval = null;
+        let confirmCallback = null;
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function init() {
+            loadLocalState();
+            loadSyncConfig();
+            initSupabase();
+            buildSessionQueue();
+            updateStats();
+            renderCurrentCard();
+            renderWordBank();
+            renderHabits();
+            renderWater();
+            renderSkillTrees();
+            renderCaliProgram();
+            renderCaliLogs();
+            setupKeyboardShortcuts();
+            setupConfirmModal();
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        words: parsed.words || JSON.parse(JSON.stringify(DEFAULT_WORDS)),
+                        meta: parsed.meta || { streak: 0, lastStudyDate: null },
+                        habits: parsed.habits || JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+                        water: parsed.water || { goal: 2500, date: getTodayStr(), logs: [] },
+                        cali: parsed.cali || { skills: {}, logs: [] }
+                    };
+                } else {
+                    state = {
+                        words: JSON.parse(JSON.stringify(DEFAULT_WORDS)),
+                        meta: { streak: 0, lastStudyDate: null },
+                        habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+                        water: { goal: 2500, date: getTodayStr(), logs: [] },
+                        cali: { skills: {}, logs: [] }
+                    };
+                }
+                if (state.water.date !== getTodayStr()) {
+                    state.water.date = getTodayStr();
+                    state.water.logs = [];
+                }
+                checkStreakValidity();
+            } catch (e) {
+                console.error('Failed to load local state:', e);
+            }
+        }
+
+        function saveState(shouldSync = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (shouldSync && supabaseClient && syncConfig.enabled) {
+                    clearTimeout(syncTimeout);
+                    syncTimeout = setTimeout(syncToSupabase, 800);
+                }
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        // ============================================================
+        // SUPABASE CLOUD SYNC FUNCTIONS
+        // Table: raed_acts_state (id text primary key, state_json jsonb, updated_at timestamptz)
+        // ============================================================
         // SUPABASE CLOUD SYNC FUNCTIONS
         // Table: raed_acts_state (id text primary key, state_json jsonb, updated_at timestamptz)
         // ============================================================
