@@ -203,7 +203,6 @@
             .cali-ghost,.cali-torso-lean,.cali-leg-tuck,.cali-lever-body,.cali-pull-arms,.cali-dragon-swing,.cali-flag-hold,.cali-nordic-drop,.cali-hspu-dip,.cali-squat-depth { animation: none; }
         }
 </style>
-<script src="https://unpkg.com/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js" type="module"></script>
 </head>
 <body class="min-h-screen flex flex-col bg-loam-900 text-bone selection:bg-terracotta-500/30 selection:text-bone">
 
@@ -1722,15 +1721,14 @@
             renderCaliProgram();
         }
         const CALI_MEDIA_MAP = {
-            planche: { lottie: './assets/cali/planche.lottie', gif: '', query: 'push up', tag: 'PLANCHE' },
-            lever:   { lottie: './assets/cali/front-lever.lottie', gif: '', query: 'pull up', tag: 'FRONT LEVER' },
-            mu:      { lottie: './assets/cali/muscle-up.lottie', gif: '', query: 'muscle up', tag: 'MUSCLE-UP' },
-            dragon:  { lottie: './assets/cali/dragon-flag.lottie', gif: '', query: 'leg raise', tag: 'DRAGON FLAG' },
-            flag:    { lottie: './assets/cali/human-flag.lottie', gif: '', query: 'side plank', tag: 'HUMAN FLAG' },
-            nordic:  { lottie: './assets/cali/nordic-curl.lottie', gif: '', query: 'hamstring curl', tag: 'NORDIC' },
-            hspu:    { lottie: './assets/cali/hspu.lottie', gif: '', query: 'pike push up', tag: 'HSPU' }
+            planche: { url: 'https://www.youtube.com/watch?v=M5il8Jpltt8', tag: 'PLANCHE' },
+            lever:   { url: 'https://www.youtube.com/watch?v=rx0vr-teG7M', tag: 'FRONT LEVER' },
+            mu:      { url: 'https://www.youtube.com/watch?v=_eQ2gw_Gg5Y', tag: 'MUSCLE-UP' },
+            dragon:  { url: 'https://www.youtube.com/watch?v=pvz7k5gO-DE', tag: 'DRAGON FLAG' },
+            flag:    { url: 'https://www.youtube.com/watch?v=ltBzeofggEM', tag: 'HUMAN FLAG' },
+            nordic:  { url: 'https://www.youtube.com/watch?v=dJ8LBl3U85g', tag: 'NORDIC' },
+            hspu:    { url: 'https://www.youtube.com/watch?v=h0HjqYRlXYg', tag: 'HSPU' }
         };
-        const caliGifCache = new Map();
 
         function resolveCaliKey(label) {
             const s = (label || '').toLowerCase();
@@ -1747,84 +1745,7 @@
         function getCaliMoveAnim(label) {
             const key = resolveCaliKey(label);
             const cfg = CALI_MEDIA_MAP[key];
-            const safeLabel = String(label || '').replace(/'/g, '&#39;');
-            return `<span role="button" tabindex="0" onclick="event.stopPropagation(); openCaliMoveModal('${safeLabel}');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openCaliMoveModal('${safeLabel}');}" title="Open move animation" class="px-2.5 py-1.5 shrink-0 rounded-xl bg-loam-950 border border-loam-700 hover:border-terracotta-400 text-[10px] font-mono uppercase text-terracotta-400 transition">▶ ${cfg.tag}</span>`;
-        }
-
-        async function fetchExerciseDbGif(query) {
-            if (caliGifCache.has(query)) return caliGifCache.get(query);
-            try {
-                const res = await fetch(`https://oss.exercisedb.dev/api/v1/exercises/search?q=${encodeURIComponent(query)}&limit=1`);
-                if (!res.ok) return '';
-                const json = await res.json();
-                const url = json?.data?.[0]?.gifUrl || '';
-                caliGifCache.set(query, url);
-                return url;
-            } catch {
-                return '';
-            }
-        }
-
-        async function openCaliMoveModal(label) {
-            const key = resolveCaliKey(label);
-            const cfg = CALI_MEDIA_MAP[key];
-            const base = cfg.lottie.replace(/\.lottie$/i, '');
-            let modal = document.getElementById('cali-move-modal');
-            if (!modal) {
-                modal = document.createElement('div');
-                modal.id = 'cali-move-modal';
-                modal.className = 'fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4';
-                modal.onclick = (e) => { if (e.target === modal) closeCaliMoveModal(); };
-                modal.innerHTML = `<div class="bg-loam-800 border border-loam-700 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <div id="cali-modal-tag" class="text-[10px] font-mono uppercase text-terracotta-400"></div>
-                            <h3 id="cali-modal-title" class="text-lg font-bold text-bone"></h3>
-                        </div>
-                        <button onclick="closeCaliMoveModal()" class="px-2.5 py-1 rounded-lg bg-loam-900 text-stonewarm hover:text-bone text-xs border border-loam-700">Close</button>
-                    </div>
-                    <div id="cali-modal-media" class="rounded-xl bg-loam-950 border border-loam-700/80 p-3 min-h-[220px] flex items-center justify-center text-xs text-stonewarm text-center"></div>
-                </div>`;
-                document.body.appendChild(modal);
-            }
-            document.getElementById('cali-modal-tag').textContent = cfg.tag;
-            document.getElementById('cali-modal-title').textContent = label;
-            const mediaEl = document.getElementById('cali-modal-media');
-            mediaEl.innerHTML = '<span>Checking local media...</span>';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            const candidates = [
-                { type: 'video', url: `${base}.mp4`, mime: 'video/' },
-                { type: 'video', url: `${base}.webm`, mime: 'video/' },
-                { type: 'img', url: `${base}.gif`, mime: 'image/gif' },
-                { type: 'img', url: `${base}.webp`, mime: 'image/webp' },
-                { type: 'lottie', url: `${base}.lottie`, mime: '' }
-            ];
-            for (const c of candidates) {
-                try {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), 1800);
-                    const res = await fetch(c.url, { method: 'GET', cache: 'no-store', signal: ctrl.signal });
-                    clearTimeout(timer);
-                    const ct = (res.headers.get('content-type') || '').toLowerCase();
-                    if (res.ok && !ct.includes('text/html') && (!c.mime || ct.includes(c.mime) || c.type === 'lottie')) {
-                        if (c.type === 'video') {
-                            mediaEl.innerHTML = `<video src="${c.url}" autoplay loop muted playsinline controls onerror="this.parentElement.innerHTML='Invalid video file'" class="max-h-60 w-full rounded-lg object-contain"></video>`;
-                        } else if (c.type === 'img') {
-                            mediaEl.innerHTML = `<img src="${c.url}" alt="${label}" onerror="this.parentElement.innerHTML='Invalid image file'" class="max-h-60 rounded-lg object-contain" />`;
-                        } else {
-                            mediaEl.innerHTML = `<dotlottie-wc src="${c.url}" autoplay loop style="width:220px;height:220px;"></dotlottie-wc>`;
-                        }
-                        return;
-                    }
-                } catch {}
-            }
-            mediaEl.innerHTML = `<div class="space-y-1.5"><div>No animation file found in <code class="text-bone">assets/cali/</code>.</div><div class="text-[11px] font-mono text-terracotta-400">${base}.mp4 / .gif / .webp / .lottie</div></div>`;
-        }
-        function closeCaliMoveModal() {
-            const modal = document.getElementById('cali-move-modal');
-            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+            return `<a href="${cfg.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Watch ${cfg.tag} tutorial on YouTube" class="px-2.5 py-1.5 shrink-0 rounded-xl bg-loam-950 border border-loam-700 hover:border-terracotta-400 text-[10px] font-mono uppercase text-terracotta-400 transition inline-flex items-center gap-1">▶ ${cfg.tag}</a>`;
         }
         function renderCaliProgram() {
             const p = CALI_PROGRAMS[currentCaliSplit];
