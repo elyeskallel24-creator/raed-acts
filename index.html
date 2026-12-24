@@ -1451,9 +1451,7 @@
             saveState();
             renderHabits();
             if (nextVal) {
-                const msgs = ['Purr-fect! Habit done!', 'Meow! Awesome job, Raed!', 'High paw! Keep going!', 'Streak powered up!'];
-                const m = msgs[Math.floor(Math.random() * msgs.length)];
-                triggerCatCelebration(m, `Completed: ${h.name}`);
+                triggerCatCelebration();
             }
         }
         function deleteHabit(id) {
