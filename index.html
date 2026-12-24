@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>raed acts — Vocab, Habits, Water & Calisthenics</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS v2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        loam: {
+                            950: '#121510',
+                            900: '#181C16',
+                            850: '#1D221B',
+                            800: '#22271F',
+                            700: '#353D30',
+                            600: '#495443',
+                        },
+                        terracotta: {
+                            400: '#D97E62',
+                            500: '#C86D51',
+                            600: '#B05A40',
+                        },
+                        sage: {
+                            400: '#91B486',
+                            500: '#7B9E70',
+                            600: '#628258',
+                        },
+                        ochre: {
+                            400: '#E2BA91',
+                            500: '#D4A373',
+                            600: '#B88959',
+                        },
+                        river: {
+                            400: '#77A4A6',
+                            500: '#5E8B8D',
+                            600: '#486F71',
+                        },
+                        bone: '#F3EFE6',
+                        stonewarm: '#A8A598',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #181C16;
+            color: #F3EFE6;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 3D Flashcard Flip Styles */
+        .perspective-1000 { perspective: 1200px; }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 350px;
+            transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+        .card-inner.is-flipped { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            min-height: 350px;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-back { transform: rotateY(180deg); }
+
+        /* Smooth tab transitions */
+        .tab-panel { animation: fadeIn 0.22s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #181C16; }
+        ::-webkit-scrollbar-thumb { background: #353D30; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #495443; }
+
+        /* Cat Celebration Animations */
+        @keyframes catPopIn {
+            0% { opacity: 0; transform: scale(0.4) translateY(60px); }
+            45% { opacity: 1; transform: scale(1.08) translateY(-10px); }
+            65% { transform: scale(0.97) translateY(4px); }
+            85% { transform: scale(1.02) translateY(-2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes catBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(-12deg); }
+            50% { transform: rotate(18deg); }
+        }
+        @keyframes catBlink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        @keyframes redEyePulse {
+            0%, 100% { filter: drop-shadow(0 0 6px #ef4444) drop-shadow(0 0 12px #dc2626); }
+            50% { filter: drop-shadow(0 0 10px #ff1e1e) drop-shadow(0 0 20px #ef4444); }
+        }
+        @keyframes checkPop {
+            0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+            60% { transform: scale(1.22) rotate(6deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes floatSparkle {
+            0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+            30% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-48px) scale(1.2); }
+        }
+        .cat-overlay-active { animation: catPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .cat-body-bounce { animation: catBounce 0.55s ease-in-out infinite; }
+        .cat-tail { transform-origin: 146px 134px; animation: tailWag 0.38s ease-in-out infinite; }
+        .cat-eye { transform-origin: center; animation: catBlink 3.2s infinite, redEyePulse 1.1s ease-in-out infinite; }
+        .cat-check-pop { animation: checkPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+        .sparkle-1 { animation: floatSparkle 1.1s ease-out infinite; }
+        .sparkle-2 { animation: floatSparkle 1.3s ease-out 0.2s infinite; }
+        .sparkle-3 { animation: floatSparkle 1.2s ease-out 0.4s infinite; }
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            25% { opacity: 0.7; }
+            100% { transform: translateY(-110px) scale(1.1); opacity: 0; }
+        }
+        .water-wave-anim { animation: waveMove 4.5s linear infinite; }
+        .water-bubble-1 { animation: bubbleRise 3s ease-in infinite; }
+        .water-bubble-2 { animation: bubbleRise 3.8s ease-in 1s infinite; }
+        .water-bubble-3 { animation: bubbleRise 2.7s ease-in 1.7s infinite; }
+
+        /* Hide scrollbars on horizontal mobile nav */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Prevent horizontal overflow on mobile */
+        html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-loam-900 text-bone selection:bg-terracotta-500/30 selection:text-bone">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 border-b border-loam-700 bg-loam-900/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Wordmark -->
+            <button onclick="switchTab('study')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-terracotta-500 flex items-center justify-center shadow-[0_0_16px_rgba(200,109,81,0.3)] group-hover:bg-terracotta-400 transition">
+                    <svg class="w-5 h-5 text-loam-950" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20c4 0 7-4 9-12zm0 0c1-3 2-5 4-6-2 4-2 6-4 6z"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col text-left leading-none">
+                    <span class="font-bold text-lg tracking-tight text-bone">raed <span class="text-terracotta-400">acts</span></span>
+                    <span class="text-[10px] text-stonewarm tracking-wider uppercase mt-0.5 hidden sm:block">daily system</span>
+                </div>
+            </button>
+
+            <!-- Desktop Navigation Tabs -->
+            <nav class="hidden lg:flex items-center bg-loam-950/70 border border-loam-700 rounded-xl p-1 gap-1">
+                <button id="nav-study" onclick="switchTab('study')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 bg-terracotta-500 text-loam-950">Study</button>
+                <button id="nav-words" onclick="switchTab('words')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stonewarm hover:text-bone">Words</button>
+                <button id="nav-habits" onclick="switchTab('habits')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stonewarm hover:text-bone">Habits</button>
+                <button id="nav-water" onclick="switchTab('water')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stonewarm hover:text-bone">Water</button>
+                <button id="nav-calisthenics" onclick="switchTab('calisthenics')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stonewarm hover:text-bone">Calisthenics</button>
+                <button id="nav-guide" onclick="switchTab('guide')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stonewarm hover:text-bone">How It Works</button>
+            </nav>
+
+            <!-- Cloud Sync Status & Settings Button -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openSyncModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-loam-800 hover:bg-loam-700 border border-loam-700 text-xs font-medium transition">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-ochre-500"></span>
+                    <span id="sync-label" class="text-stonewarm hidden sm:inline">Local Mode</span>
+                    <svg class="w-4 h-4 text-stonewarm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Scrollable Tab Bar -->
+        <div class="lg:hidden border-t border-loam-700/70 bg-loam-950/60 overflow-x-auto no-scrollbar">
+            <div class="flex items-center px-3 py-2 gap-1.5 min-w-max">
+                <button id="mnav-study" onclick="switchTab('study')" class="mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition bg-terracotta-500 text-loam-950">Study</button>
+                <button id="mnav-words" onclick="switchTab('words')" class="mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition text-stonewarm">Words</button>
+                <button id="mnav-habits" onclick="switchTab('habits')" class="mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition text-stonewarm">Habits</button>
+                <button id="mnav-water" onclick="switchTab('water')" class="mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition text-stonewarm">Water</button>
+                <button id="mnav-calisthenics" onclick="switchTab('calisthenics')" class="mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition text-stonewarm">Calisthenics</button>
+                <button id="mnav-guide" onclick="switchTab('guide')" class="mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition text-stonewarm">Guide</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Custom Confirmation Modal -->
+        <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+            <div class="bg-loam-800 border border-loam-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+                <h3 id="confirm-title" class="text-lg font-semibold text-bone mb-2">Are you sure?</h3>
+                <p id="confirm-message" class="text-sm text-stonewarm mb-6">This action cannot be undone.</p>
+                <div class="flex justify-end gap-3">
+                    <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-loam-900 hover:bg-loam-700 text-stonewarm transition">Cancel</button>
+                    <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-terracotta-500 hover:bg-terracotta-400 text-loam-950 transition">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supabase Cloud Sync Modal -->
+        <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+            <div class="bg-loam-800 border border-loam-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-bone flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span>
+                        Supabase Cloud Sync
+                    </h3>
+                    <button onclick="closeSyncModal()" class="text-stonewarm hover:text-bone text-xl leading-none">&times;</button>
+                </div>
+                <p class="text-xs text-stonewarm mb-4 leading-relaxed">
+                    Connect your Supabase project so Raed's words, habits, water, and calisthenics progress sync across every device. Data always saves locally first.
+                </p>
+                <div class="space-y-3 mb-5">
+                    <div>
+                        <label class="block text-xs font-medium text-bone mb-1">Supabase Project URL</label>
+                        <input type="text" id="cfg-sb-url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3 py-2 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-xs text-bone font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-bone mb-1">Supabase Anon Public Key</label>
+                        <input type="password" id="cfg-sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-xs text-bone font-mono">
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-bone cursor-pointer pt-1">
+                        <input type="checkbox" id="cfg-sb-enabled" class="rounded accent-terracotta-500 w-4 h-4">
+                        Enable automatic cloud sync
+                    </label>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-loam-700 hover:bg-loam-600 text-bone text-xs font-semibold transition">Save Settings</button>
+                    <div class="flex gap-2">
+                        <button onclick="manualPullSupabase()" class="px-3 py-2 rounded-xl bg-river-600/30 hover:bg-river-600/50 border border-river-500/40 text-river-400 text-xs font-semibold transition">Pull</button>
+                        <button onclick="manualPushSupabase()" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-400 text-loam-950 text-xs font-bold transition">Sync Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- FRAMELESS EVIL ORANGE CAT CELEBRATION        -->
+        <!-- ============================================ -->
+        <div id="cat-overlay" class="fixed inset-0 z-50 hidden items-center justify-center pointer-events-none p-4">
+            <div id="cat-card" class="flex flex-col items-center text-center">
+                <!-- Floating Cat + Integrated Green Checkmark (NO frame, NO border, NO box) -->
+                <div class="relative w-56 h-48 sm:w-64 sm:h-56 flex items-center justify-center">
+                    <span class="sparkle-1 absolute top-2 left-4 text-orange-400 text-xl font-bold drop-shadow-[0_0_8px_rgba(249,115,22,0.9)]">🔥</span>
+                    <span class="sparkle-2 absolute top-0 right-10 text-red-500 text-lg font-bold drop-shadow-[0_0_8px_rgba(239,68,68,0.9)]">✦</span>
+                    <span class="sparkle-3 absolute top-10 left-0 text-orange-500 text-2xl font-black drop-shadow-[0_0_10px_rgba(234,88,12,0.9)]">╱</span>
+
+                    <!-- Animated Evil, Masculine, Battle-Scarred ORANGE Tabby Cat SVG -->
+                    <svg class="cat-body-bounce w-48 h-44 sm:w-56 sm:h-52 drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)]" viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <filter id="redGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                                <feMerge>
+                                    <feMergeNode in="blur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <!-- Sharp Whipping Orange Tail -->
+                        <path class="cat-tail" d="M146 134 C178 122, 188 86, 168 68 C162 63, 158 76, 165 82" stroke="#D96B27" stroke-width="11" stroke-linecap="round"/>
+                        <path class="cat-tail" d="M162 118 L170 112 M170 98 L178 93" stroke="#7C3412" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Ground Shadow -->
+                        <ellipse cx="100" cy="164" rx="52" ry="8" fill="#090A08" opacity="0.5"/>
+                        <!-- Broad Muscular Shoulders & Torso (Orange Tabby) -->
+                        <path d="M44 156 L56 108 L100 94 L144 108 L156 156 Z" fill="#C85A17"/>
+                        <path d="M62 156 L70 118 L100 108 L130 118 L138 156 Z" fill="#E87A30"/>
+                        <!-- Chest Fur Tuft -->
+                        <path d="M84 114 L92 132 L100 120 L108 132 L116 114" fill="#F2B880"/>
+                        <!-- Thick Neck Collar / Muscle Ridge -->
+                        <path d="M66 98 L100 112 L134 98 L128 84 L72 84 Z" fill="#B54D14"/>
+                        <!-- Rugged Claws / Paws -->
+                        <path d="M58 152 L78 152 L76 162 L60 162 Z" fill="#A64310"/>
+                        <path d="M122 152 L142 152 L140 162 L124 162 Z" fill="#A64310"/>
+                        <path d="M63 160 L63 164 M68 160 L68 164 M73 160 L73 164" stroke="#F3EFE6" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M127 160 L127 164 M132 160 L132 164 M137 160 L137 164" stroke="#F3EFE6" stroke-width="1.6" stroke-linecap="round"/>
+                        <!-- Angular Masculine Head (Orange) -->
+                        <path d="M62 66 L72 38 L100 32 L128 38 L138 66 L124 94 L100 102 L76 94 Z" fill="#E06D24"/>
+                        <!-- Sharp Angular Cheek Fur -->
+                        <path d="M62 66 L48 72 L60 80 L50 86 L72 94 Z" fill="#C85A17"/>
+                        <path d="M138 66 L152 72 L140 80 L150 86 L128 94 Z" fill="#C85A17"/>
+                        <!-- Notched / Battle-Damaged Ears -->
+                        <path d="M68 48 L56 16 L76 30 L72 36 L82 32 L90 42 Z" fill="#C85A17"/>
+                        <path d="M71 44 L63 26 L75 34 L82 40 Z" fill="#8C3A16"/>
+                        <path d="M132 48 L144 16 L126 28 L128 34 L118 32 L110 42 Z" fill="#C85A17"/>
+                        <path d="M129 44 L137 26 L125 34 L118 40 Z" fill="#8C3A16"/>
+                        <!-- Forehead Rugged Dark Tabby Stripes -->
+                        <path d="M90 36 L94 50 M100 33 L100 50 M110 36 L106 50" stroke="#7A2F0C" stroke-width="3.8" stroke-linecap="round"/>
+                        <!-- Cheek Tabby Stripes -->
+                        <path d="M58 72 L67 74 M142 72 L133 74" stroke="#7A2F0C" stroke-width="2.4" stroke-linecap="round"/>
+                        <!-- Heavy Furrowed Menacing Eyebrows -->
+                        <path d="M68 58 L93 66" stroke="#3B1606" stroke-width="5.5" stroke-linecap="round"/>
+                        <path d="M132 58 L107 66" stroke="#3B1606" stroke-width="5.5" stroke-linecap="round"/>
+                        <!-- Glowing RED Evil Eyes -->
+                        <g class="cat-eye" filter="url(#redGlow)">
+                            <path d="M70 67 L91 72 L87 79 L72 75 Z" fill="#ff1e1e"/>
+                            <path d="M80 69 L82 77 L79 77 Z" fill="#180505"/>
+                            <circle cx="77" cy="71" r="1.1" fill="#ffd4d4"/>
+                            <path d="M130 67 L109 72 L113 79 L128 75 Z" fill="#ff1e1e"/>
+                            <path d="M120 69 L118 77 L121 77 Z" fill="#180505"/>
+                            <circle cx="123" cy="71" r="1.1" fill="#ffd4d4"/>
+                        </g>
+                        <!-- Jagged Vertical Battle Scar Across Left Eye & Cheek -->
+                        <path d="M79 49 L83 62 L78 72 L84 85 L80 94" stroke="#7A1D18" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M79 49 L83 62 L78 72 L84 85 L80 94" stroke="#F4A89F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Scar Stitch Marks -->
+                        <path d="M78 58 L84 56 M76 80 L84 78" stroke="#4D120F" stroke-width="1.5" stroke-linecap="round"/>
+                        <!-- Rugged Dark Nose -->
+                        <path d="M94 79 L106 79 L100 85 Z" fill="#2E1308"/>
+                        <!-- Sinister Smirk with Sharp Fangs -->
+                        <path d="M84 91 Q100 94 118 87" stroke="#2B1208" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                        <path d="M91 91 L93 97 L96 92 Z" fill="#F3EFE6"/>
+                        <path d="M107 90 L109 96 L112 89 Z" fill="#F3EFE6"/>
+                        <!-- Sharp Whiskers -->
+                        <path d="M52 75 L70 79 M50 84 L69 84 M148 75 L130 79 M150 84 L131 84" stroke="#FFF3E6" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+                    </svg>
+
+                    <!-- Integrated Green Checkmark Badge -->
+                    <div class="cat-check-pop absolute -bottom-1 right-2 sm:right-4 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500 border-4 border-loam-900 flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.75)]">
+                        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-loam-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6L9 17l-5-5"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 id="cat-message" class="mt-2 text-lg sm:text-xl font-extrabold text-emerald-400 tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">Purr-fect! Habit done!</h3>
+                <p id="cat-submessage" class="text-xs sm:text-sm text-bone/90 mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">Keep the streak alive, Raed!</p>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 1: STUDY (FLASHCARDS)                    -->
+        <!-- ============================================ -->
+        <section id="tab-study" class="tab-panel">
+            <!-- Quick Stats Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                <div class="bg-loam-800 border border-loam-700 rounded-2xl p-4 flex flex-col">
+                    <span class="text-xs font-medium text-stonewarm uppercase tracking-wider mb-1">Due Today</span>
+                    <div class="flex items-baseline justify-between">
+                        <span id="stat-due" class="text-2xl sm:text-3xl font-bold text-terracotta-400">0</span>
+                        <span class="text-xs text-stonewarm">cards</span>
+                    </div>
+                </div>
+                <div class="bg-loam-800 border border-loam-700 rounded-2xl p-4 flex flex-col">
+                    <span class="text-xs font-medium text-stonewarm uppercase tracking-wider mb-1">Total Words</span>
+                    <div class="flex items-baseline justify-between">
+                        <span id="stat-total" class="text-2xl sm:text-3xl font-bold text-bone">0</span>
+                        <span class="text-xs text-stonewarm">saved</span>
+                    </div>
+                </div>
+                <div class="bg-loam-800 border border-loam-700 rounded-2xl p-4 flex flex-col">
+                    <span class="text-xs font-medium text-stonewarm uppercase tracking-wider mb-1">Day Streak</span>
+                    <div class="flex items-baseline justify-between">
+                        <span id="stat-streak" class="text-2xl sm:text-3xl font-bold text-ochre-500">0</span>
+                        <span class="text-xs text-ochre-400 font-medium">days</span>
+                    </div>
+                </div>
+                <div class="bg-loam-800 border border-loam-700 rounded-2xl p-4 flex flex-col">
+                    <span class="text-xs font-medium text-stonewarm uppercase tracking-wider mb-1">Mastered</span>
+                    <div class="flex items-baseline justify-between">
+                        <span id="stat-mastered" class="text-2xl sm:text-3xl font-bold text-sage-400">0</span>
+                        <span class="text-xs text-stonewarm">21d+</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Study Controls -->
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span id="session-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-loam-800 border border-loam-700 text-bone">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta-500"></span>
+                        Due Queue
+                    </span>
+                    <span id="session-progress" class="text-xs text-stonewarm font-medium"></span>
+                </div>
+                <button id="toggle-practice-btn" onclick="togglePracticeAll()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-loam-700 bg-loam-800 hover:bg-loam-700 text-bone transition">
+                    Practice All Words
+                </button>
+            </div>
+
+            <!-- Active Flashcard Area -->
+            <div id="flashcard-area" class="max-w-2xl mx-auto">
+                <div class="perspective-1000 w-full cursor-pointer" onclick="flipCard()">
+                    <div id="card-inner" class="card-inner">
+                        <!-- FRONT -->
+                        <div class="card-face bg-loam-800 border border-loam-700 hover:border-loam-600 rounded-3xl p-6 sm:p-10 shadow-2xl transition-colors">
+                            <div class="flex items-center justify-between">
+                                <span id="fc-front-pos" class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-loam-950 text-ochre-400 border border-loam-700">noun</span>
+                                <button type="button" onclick="event.stopPropagation(); speakCurrentWord();" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-bone text-xs font-medium transition active:scale-95">
+                                    <svg class="w-4 h-4 text-terracotta-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                                    Listen
+                                </button>
+                            </div>
+                            <div class="flex flex-col items-center justify-center text-center my-auto py-8">
+                                <h2 id="fc-word" class="text-4xl sm:text-5xl font-bold tracking-tight text-bone mb-3">Resilient</h2>
+                                <p id="fc-phonetic" class="text-base sm:text-lg text-stonewarm font-mono">/rɪˈzɪl.jənt/</p>
+                            </div>
+                            <div class="flex items-center justify-center">
+                                <span class="text-xs text-stonewarm">Click card or press <kbd class="px-1.5 py-0.5 rounded bg-loam-950 border border-loam-700 text-bone font-mono text-[10px]">Space</kbd> to flip</span>
+                            </div>
+                        </div>
+
+                        <!-- BACK -->
+                        <div class="card-face card-back bg-loam-850 border border-terracotta-500/50 rounded-3xl p-6 sm:p-10 shadow-2xl">
+                            <div class="flex items-center justify-between border-b border-loam-700 pb-4">
+                                <div>
+                                    <span id="fc-back-word" class="text-xl font-bold text-bone mr-2">Resilient</span>
+                                    <span id="fc-back-pos" class="text-xs uppercase tracking-wider text-ochre-400 font-semibold">adjective</span>
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); speakCurrentWord();" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-bone text-xs font-medium transition active:scale-95">
+                                    Listen
+                                </button>
+                            </div>
+                            <div class="my-auto py-5 space-y-5">
+                                <div>
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-stonewarm mb-1.5">Definition</div>
+                                    <p id="fc-definition" class="text-lg sm:text-xl text-bone font-medium leading-relaxed"></p>
+                                </div>
+                                <div id="fc-example-wrap">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-stonewarm mb-1.5">Example</div>
+                                    <p id="fc-example" class="text-sm sm:text-base text-bone/90 italic bg-loam-950/60 border border-loam-700 rounded-xl p-3.5"></p>
+                                </div>
+                                <div id="fc-note-wrap" class="hidden">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-ochre-400 mb-1">Personal Note</div>
+                                    <p id="fc-note" class="text-sm text-stonewarm"></p>
+                                </div>
+                            </div>
+                            <div class="text-center text-xs text-stonewarm">How well did you remember it?</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar Below Card -->
+                <div class="mt-6">
+                    <button id="show-answer-btn" onclick="flipCard()" class="w-full py-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-400 active:scale-[0.99] text-loam-950 font-bold text-base shadow-[0_6px_24px_rgba(200,109,81,0.28)] transition">
+                        Show Answer
+                    </button>
+
+                    <div id="rating-buttons" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="rateCard(1)" class="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-loam-800 border border-terracotta-500/60 hover:bg-terracotta-500/15 transition active:scale-95">
+                            <span class="text-sm font-bold text-terracotta-400">Again</span>
+                            <span id="int-again" class="text-xs text-stonewarm mt-0.5">&lt; 10m</span>
+                            <span class="text-[10px] text-stonewarm/60 mt-1 font-mono">[1]</span>
+                        </button>
+                        <button onclick="rateCard(2)" class="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-loam-800 border border-ochre-500/60 hover:bg-ochre-500/15 transition active:scale-95">
+                            <span class="text-sm font-bold text-ochre-400">Hard</span>
+                            <span id="int-hard" class="text-xs text-stonewarm mt-0.5">1d</span>
+                            <span class="text-[10px] text-stonewarm/60 mt-1 font-mono">[2]</span>
+                        </button>
+                        <button onclick="rateCard(3)" class="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-loam-800 border border-river-500/60 hover:bg-river-500/15 transition active:scale-95">
+                            <span class="text-sm font-bold text-river-400">Good</span>
+                            <span id="int-good" class="text-xs text-stonewarm mt-0.5">3d</span>
+                            <span class="text-[10px] text-stonewarm/60 mt-1 font-mono">[3]</span>
+                        </button>
+                        <button onclick="rateCard(4)" class="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-loam-800 border border-sage-500/60 hover:bg-sage-500/15 transition active:scale-95">
+                            <span class="text-sm font-bold text-sage-400">Easy</span>
+                            <span id="int-easy" class="text-xs text-stonewarm mt-0.5">7d</span>
+                            <span class="text-[10px] text-stonewarm/60 mt-1 font-mono">[4]</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Complete -->
+            <div id="study-complete" class="hidden max-w-xl mx-auto text-center bg-loam-800 border border-loam-700 rounded-3xl p-8 sm:p-12 shadow-xl">
+                <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-sage-500/20 border border-sage-500/40 flex items-center justify-center text-2xl">
+                    🌿
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-bone mb-2">All caught up, Raed!</h2>
+                <p class="text-stonewarm text-sm sm:text-base mb-7">You finished all scheduled flashcards. Go check off a habit or log some water!</p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="enablePracticeAll()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-600 text-bone font-semibold text-sm transition">Practice All Cards</button>
+                    <button onclick="switchTab('words')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-400 text-loam-950 font-bold text-sm transition">+ Add New Word</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 2: ADD & MANAGE WORDS                    -->
+        <!-- ============================================ -->
+        <section id="tab-words" class="tab-panel hidden space-y-6">
+            <div class="bg-loam-800 border border-loam-700 rounded-3xl p-5 sm:p-7 shadow-xl">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 id="form-heading" class="text-xl font-bold text-bone">Add a New Word</h2>
+                        <p class="text-xs sm:text-sm text-stonewarm mt-0.5">Save English words you encounter daily.</p>
+                    </div>
+                    <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-loam-900 hover:bg-loam-700 text-bone transition">Cancel Edit</button>
+                </div>
+
+                <form id="word-form" onsubmit="handleSaveWord(event)" class="space-y-4">
+                    <input type="hidden" id="edit-id" value="">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-bone mb-1.5">English Word *</label>
+                            <input type="text" id="input-word" required placeholder="e.g. Steadfast" class="w-full px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-bone text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-bone mb-1.5">Part of Speech</label>
+                            <select id="input-pos" class="w-full px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-bone text-sm">
+                                <option value="noun">Noun</option>
+                                <option value="verb">Verb</option>
+                                <option value="adjective">Adjective</option>
+                                <option value="adverb">Adverb</option>
+                                <option value="phrase">Phrase / Idiom</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-bone mb-1.5">Phonetic (Optional)</label>
+                            <input type="text" id="input-phonetic" placeholder="/ˈsted.fɑːst/" class="w-full px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-bone text-sm font-mono">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-bone mb-1.5">Definition *</label>
+                        <input type="text" id="input-definition" required placeholder="Clear, simple meaning..." class="w-full px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-bone text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-bone mb-1.5">Example Sentence</label>
+                            <input type="text" id="input-example" placeholder="Use it in context..." class="w-full px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-bone text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-bone mb-1.5">Personal Note / Translation</label>
+                            <input type="text" id="input-note" placeholder="Synonym or memory trick..." class="w-full px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-bone text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" id="submit-word-btn" class="px-6 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-400 text-loam-950 font-bold text-sm transition">+ Add to Deck</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-loam-800 border border-loam-700 rounded-3xl p-5 sm:p-7 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-bone">Word Bank</h2>
+                        <p id="word-bank-count" class="text-xs text-stonewarm mt-0.5">0 words total</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="search-input" oninput="renderWordBank()" placeholder="Search..." class="px-3 py-1.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-sm text-bone w-full sm:w-44">
+                        <select id="filter-status" onchange="renderWordBank()" class="px-3 py-1.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-sm text-bone">
+                            <option value="all">All Status</option>
+                            <option value="new">New</option>
+                            <option value="learning">Learning</option>
+                            <option value="review">Review</option>
+                            <option value="mastered">Mastered</option>
+                        </select>
+                        <button onclick="exportData()" class="px-3 py-1.5 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-xs font-medium text-bone transition">Export JSON</button>
+                        <label class="px-3 py-1.5 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-xs font-medium text-bone transition cursor-pointer">
+                            Import
+                            <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-loam-700 text-[11px] uppercase tracking-wider text-stonewarm">
+                                <th class="py-3 pr-4 font-semibold">Word</th>
+                                <th class="py-3 px-4 font-semibold hidden md:table-cell">Definition</th>
+                                <th class="py-3 px-4 font-semibold">Status</th>
+                                <th class="py-3 px-4 font-semibold hidden sm:table-cell">Next Review</th>
+                                <th class="py-3 pl-4 font-semibold text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-bank-body" class="divide-y divide-loam-700/50 text-sm"></tbody>
+                    </table>
+                    <div id="word-bank-empty" class="hidden text-center py-10 text-stonewarm text-sm">No words match your filter.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 3: HABIT TRACKER + CAT ANIMATION         -->
+        <!-- ============================================ -->
+        <section id="tab-habits" class="tab-panel hidden space-y-6">
+            <!-- Today Progress Banner -->
+            <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xl font-bold text-bone">Daily Habits</h2>
+                        <span id="habit-progress-text" class="text-sm font-bold text-sage-400">0 / 0 done</span>
+                    </div>
+                    <div class="w-full h-3 bg-loam-950 rounded-full overflow-hidden border border-loam-700">
+                        <div id="habit-progress-bar" class="h-full bg-sage-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-stonewarm mt-2">Check off any habit to trigger the celebratory tabby cat!</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="triggerCatCelebration('Meow! You tested the cat!', 'Every habit check-off brings this buddy out.')" class="px-3.5 py-2 rounded-xl bg-loam-900 hover:bg-loam-700 border border-ochre-500/40 text-ochre-400 text-xs font-semibold transition">
+                        🐾 Test Cat
+                    </button>
+                    <button onclick="toggleCatSound()" id="cat-sound-btn" class="px-3 py-2 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-stonewarm text-xs font-medium transition">
+                        Sound: ON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Habit Form -->
+            <form onsubmit="handleAddHabit(event)" class="bg-loam-800 border border-loam-700 rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+                <input type="text" id="habit-name-input" required placeholder="New habit (e.g. Read 20 pages, Stretch 10 min)..." class="flex-1 px-4 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-sage-500 focus:outline-none text-sm text-bone">
+                <select id="habit-cat-input" class="px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700 focus:border-sage-500 focus:outline-none text-sm text-bone">
+                    <option value="Study">Study</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Health">Health</option>
+                    <option value="Mindset">Mindset</option>
+                </select>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-400 text-loam-950 font-bold text-sm transition shrink-0">+ Add Habit</button>
+            </form>
+
+            <!-- Habits Grid -->
+            <div id="habits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 4: WATER DRINKER                         -->
+        <!-- ============================================ -->
+        <section id="tab-water" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Animated Water Vessel -->
+                <div class="lg:col-span-5 bg-loam-800 border border-loam-700 rounded-3xl p-6 flex flex-col items-center text-center shadow-xl">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-river-400 mb-1">Daily Hydration</span>
+                    <div id="water-pct-display" class="text-4xl font-extrabold text-bone mb-4">0%</div>
+
+                    <!-- SVG Tank -->
+                    <div class="relative w-48 h-72 rounded-b-[42px] rounded-t-2xl border-4 border-loam-600 bg-loam-950 overflow-hidden shadow-inner">
+                        <!-- Measurement lines -->
+                        <div class="absolute inset-x-0 top-1/4 border-t border-dashed border-loam-700/70 z-10 pointer-events-none"></div>
+                        <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-loam-700/70 z-10 pointer-events-none"></div>
+                        <div class="absolute inset-x-0 top-3/4 border-t border-dashed border-loam-700/70 z-10 pointer-events-none"></div>
+
+                        <!-- Rising Water Fill -->
+                        <div id="water-fill" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-river-600 via-river-500 to-river-400 transition-all duration-700 ease-out" style="height: 0%">
+                            <!-- Animated Wave Surface -->
+                            <div class="absolute -top-4 left-0 w-[200%] h-5 overflow-hidden">
+                                <svg class="water-wave-anim w-full h-full" viewBox="0 0 240 20" preserveAspectRatio="none">
+                                    <path d="M0 10 Q30 0 60 10 T120 10 T180 10 T240 10 V20 H0 Z" fill="#77A4A6"/>
+                                </svg>
+                            </div>
+                            <!-- Bubbles -->
+                            <div class="water-bubble-1 absolute bottom-3 left-8 w-2.5 h-2.5 rounded-full bg-bone/30"></div>
+                            <div class="water-bubble-2 absolute bottom-2 left-24 w-3 h-3 rounded-full bg-bone/25"></div>
+                            <div class="water-bubble-3 absolute bottom-4 right-10 w-2 h-2 rounded-full bg-bone/35"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 text-lg font-bold text-bone">
+                        <span id="water-current-ml" class="text-river-400">0</span>
+                        <span class="text-stonewarm text-sm font-normal"> / <span id="water-goal-ml">2500</span> ml</span>
+                    </div>
+                    <p id="water-status-msg" class="text-xs text-stonewarm mt-1">Start sipping to fill the tank!</p>
+                </div>
+
+                <!-- Controls & History Log -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- Quick Add Card -->
+                    <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-bone">Log Water Intake</h3>
+                            <div class="flex items-center gap-2 text-xs text-stonewarm">
+                                Goal (ml):
+                                <input type="number" id="water-goal-input" step="250" min="500" max="6000" onchange="updateWaterGoal(this.value)" class="w-20 px-2 py-1 rounded-lg bg-loam-950 border border-loam-700 text-bone text-xs text-center">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                            <button onclick="addWater(150, 'Cup')" class="p-3.5 rounded-2xl bg-loam-950 hover:bg-river-600/25 border border-loam-700 hover:border-river-500 transition flex flex-col items-center">
+                                <span class="text-river-400 font-bold text-base">+150ml</span>
+                                <span class="text-[11px] text-stonewarm mt-0.5">Small Cup</span>
+                            </button>
+                            <button onclick="addWater(250, 'Glass')" class="p-3.5 rounded-2xl bg-loam-950 hover:bg-river-600/25 border border-loam-700 hover:border-river-500 transition flex flex-col items-center">
+                                <span class="text-river-400 font-bold text-base">+250ml</span>
+                                <span class="text-[11px] text-stonewarm mt-0.5">Glass</span>
+                            </button>
+                            <button onclick="addWater(500, 'Bottle')" class="p-3.5 rounded-2xl bg-loam-950 hover:bg-river-600/25 border border-loam-700 hover:border-river-500 transition flex flex-col items-center">
+                                <span class="text-river-400 font-bold text-base">+500ml</span>
+                                <span class="text-[11px] text-stonewarm mt-0.5">Bottle</span>
+                            </button>
+                            <button onclick="addWater(750, 'Flask')" class="p-3.5 rounded-2xl bg-loam-950 hover:bg-river-600/25 border border-loam-700 hover:border-river-500 transition flex flex-col items-center">
+                                <span class="text-river-400 font-bold text-base">+750ml</span>
+                                <span class="text-[11px] text-stonewarm mt-0.5">Large Flask</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="number" id="custom-water-ml" placeholder="Custom ml..." min="50" max="2000" class="flex-1 min-w-[130px] px-3.5 py-2 rounded-xl bg-loam-950 border border-loam-700 focus:border-river-500 focus:outline-none text-sm text-bone">
+                            <button onclick="addCustomWater()" class="px-4 py-2 rounded-xl bg-river-500 hover:bg-river-400 text-loam-950 font-bold text-sm transition">Add</button>
+                            <button onclick="undoLastWater()" class="px-4 py-2 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-stonewarm text-sm font-medium transition">- Undo</button>
+                        </div>
+                    </div>
+
+                    <!-- Today's Log -->
+                    <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6">
+                        <h3 class="text-base font-bold text-bone mb-3">Today's Drink Log</h3>
+                        <div id="water-log-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 5: ADVANCED CALISTHENICS TRAINER         -->
+        <!-- ============================================ -->
+        <section id="tab-calisthenics" class="tab-panel hidden space-y-6">
+            <!-- Sub-Header & Rest Timer -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-loam-800 border border-loam-700 rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-terracotta-500/20 text-terracotta-400 border border-terracotta-500/30 mb-2">
+                            Elite Bodyweight System
+                        </span>
+                        <h2 class="text-2xl font-bold text-bone">Advanced Calisthenics Trainer</h2>
+                        <p class="text-xs sm:text-sm text-stonewarm mt-1">Track your skill progressions from fundamentals to Planche, Front Lever, Dragon Flag, HSPU & Nordic Curls.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <button onclick="setCaliSplit('ppl')" id="split-ppl" class="cali-split-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-500 text-loam-950 transition">Push/Pull/Legs Skill</button>
+                        <button onclick="setCaliSplit('static')" id="split-static" class="cali-split-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-loam-900 text-stonewarm hover:text-bone border border-loam-700 transition">Static Holds Focus</button>
+                        <button onclick="setCaliSplit('cond')" id="split-cond" class="cali-split-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-loam-900 text-stonewarm hover:text-bone border border-loam-700 transition">Conditioning & Volume</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Rest / Hold Timer -->
+                <div class="lg:col-span-5 bg-loam-800 border border-loam-700 rounded-3xl p-6 flex flex-col items-center justify-center">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-ochre-400 mb-1">Rest / Hold Timer</span>
+                    <div id="timer-display" class="text-4xl font-extrabold font-mono text-bone tracking-wider my-1">01:00</div>
+                    <div class="flex flex-wrap justify-center gap-1.5 my-2.5">
+                        <button onclick="setTimerPreset(15)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">15s</button>
+                        <button onclick="setTimerPreset(30)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">30s</button>
+                        <button onclick="setTimerPreset(45)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">45s</button>
+                        <button onclick="setTimerPreset(60)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">60s</button>
+                        <button onclick="setTimerPreset(90)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">90s</button>
+                        <button onclick="setTimerPreset(120)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">120s</button>
+                        <button onclick="setTimerPreset(180)" class="px-2 py-1 rounded-lg bg-loam-950 hover:bg-loam-700 border border-loam-700 text-[11px] font-mono text-stonewarm">180s</button>
+                    </div>
+                    <div class="flex gap-2 w-full mt-1">
+                        <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 py-2 rounded-xl bg-ochre-500 hover:bg-ochre-400 text-loam-950 font-bold text-xs transition">Start</button>
+                        <button onclick="resetTimer()" class="px-4 py-2 rounded-xl bg-loam-900 hover:bg-loam-700 border border-loam-700 text-bone text-xs font-medium transition">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skill Progression Trees -->
+            <div>
+                <h3 class="text-lg font-bold text-bone mb-3">Skill Progression Trees <span class="text-xs font-normal text-stonewarm">(click a level to cycle: Locked → Current → Mastered)</span></h3>
+                <div id="skill-trees-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Active Workout Program & Logger -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-loam-800 border border-loam-700 rounded-3xl p-6">
+                    <h3 id="workout-title" class="text-lg font-bold text-bone mb-1">Push / Pull / Legs Skill Split</h3>
+                    <p class="text-xs text-stonewarm mb-4">Recommended sets, holds/reps, tempo & rest for progressive overload.</p>
+                    <div id="workout-exercises" class="space-y-3"></div>
+                </div>
+
+                <div class="lg:col-span-5 bg-loam-800 border border-loam-700 rounded-3xl p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-bone mb-3">Workout Logger</h3>
+                    <form onsubmit="logCaliSet(event)" class="space-y-2.5 mb-4">
+                        <input type="text" id="cali-log-ex" required placeholder="Exercise (e.g. Tuck Planche)" class="w-full px-3 py-2 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-xs text-bone">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="cali-log-detail" required placeholder="e.g. 4 sets x 15s" class="w-full px-3 py-2 rounded-xl bg-loam-950 border border-loam-700 focus:border-terracotta-500 focus:outline-none text-xs text-bone">
+                            <button type="submit" class="py-2 rounded-xl bg-sage-500 hover:bg-sage-400 text-loam-950 font-bold text-xs transition">+ Log Set</button>
+                        </div>
+                    </form>
+                    <div id="cali-log-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 flex-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TAB 6: HOW IT WORKS (GUIDE PAGE)             -->
+        <!-- ============================================ -->
+        <section id="tab-guide" class="tab-panel hidden space-y-6">
+            <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-terracotta-500/20 text-terracotta-400 border border-terracotta-500/30 mb-4">
+                    Guide for Raed
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-bone tracking-tight mb-3">
+                    How <span class="text-terracotta-400">raed acts</span> builds real mastery.
+                </h1>
+                <p class="text-stonewarm text-base max-w-2xl leading-relaxed">
+                    Small, grounded actions done every single day beat intense bursts that burn out. Here is how the flashcards, habits, water tracker, and calisthenics system work together.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6">
+                    <div class="w-9 h-9 rounded-xl bg-terracotta-500/20 border border-terracotta-500/30 flex items-center justify-center text-terracotta-400 font-bold text-sm mb-3">01</div>
+                    <h2 class="text-lg font-bold text-bone mb-2">Active Recall & Spaced Repetition</h2>
+                    <p class="text-sm text-stonewarm leading-relaxed">
+                        Forcing your brain to recall a word <em>before</em> flipping the card builds permanent memory. Our SM-2 scheduler shows each word right before you would forget it: <strong>New → 1d → 3d → 7d → Mastered (21d+)</strong>.
+                    </p>
+                </div>
+                <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6">
+                    <div class="w-9 h-9 rounded-xl bg-sage-500/20 border border-sage-500/30 flex items-center justify-center text-sage-400 font-bold text-sm mb-3">02</div>
+                    <h2 class="text-lg font-bold text-bone mb-2">Habits, Water & Calisthenics</h2>
+                    <p class="text-sm text-stonewarm leading-relaxed">
+                        Your mind learns faster when your body is hydrated and strong. Check off daily habits to keep your streak (and celebrate with the tabby cat), hit your water tank goal, and progress steadily through calisthenics skills.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-loam-800 border border-loam-700 rounded-3xl p-6 sm:p-8">
+                <h2 class="text-lg font-bold text-bone mb-4">Your 10-Minute Daily Routine</h2>
+                <div class="space-y-3 text-sm">
+                    <div class="flex gap-3 items-start"><span class="w-6 h-6 shrink-0 rounded-lg bg-terracotta-500 text-loam-950 font-bold text-xs flex items-center justify-center">1</span><p class="text-stonewarm"><strong class="text-bone">Morning (2 min):</strong> Drink a glass of water, log it in the <strong>Water</strong> tab, and clear your "Due Today" flashcards.</p></div>
+                    <div class="flex gap-3 items-start"><span class="w-6 h-6 shrink-0 rounded-lg bg-terracotta-500 text-loam-950 font-bold text-xs flex items-center justify-center">2</span><p class="text-stonewarm"><strong class="text-bone">Midday (3 min):</strong> Add 3 new English words you encountered and listen to their pronunciation.</p></div>
+                    <div class="flex gap-3 items-start"><span class="w-6 h-6 shrink-0 rounded-lg bg-terracotta-500 text-loam-950 font-bold text-xs flex items-center justify-center">3</span><p class="text-stonewarm"><strong class="text-bone">Training (5+ min):</strong> Run your <strong>Calisthenics</strong> skill sets using the built-in hold/rest timer and log each set.</p></div>
+                    <div class="flex gap-3 items-start"><span class="w-6 h-6 shrink-0 rounded-lg bg-terracotta-500 text-loam-950 font-bold text-xs flex items-center justify-center">4</span><p class="text-stonewarm"><strong class="text-bone">Evening:</strong> Check off completed items in <strong>Habits</strong> and enjoy the cat celebration!</p></div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="border-t border-loam-700/70 py-5 px-4 text-center text-xs text-stonewarm space-y-1">
+        <div><span class="font-semibold text-bone">raed <span class="text-terracotta-400">acts</span></span> • Earthy Daily System • Local-First + Supabase Sync</div>
+        <div class="text-[10px] text-stonewarm/40 tracking-wide">moatz energy all around the website</div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ============================================================
+        // OPTIONAL: Hardcode your Supabase credentials here directly
+        // OR paste them in the in-app Cloud Sync modal.
+        // ============================================================
+        const DEFAULT_SUPABASE_URL = '';
+        const DEFAULT_SUPABASE_ANON_KEY = '';
+
+        const STORAGE_KEY = 'raed_acts_unified_v2';
+        const SYNC_CFG_KEY = 'raed_acts_supabase_cfg';
+
+        const DEFAULT_WORDS = [
+            { id: 'w1', word: 'Resilient', partOfSpeech: 'adjective', phonetic: '/rɪˈzɪl.jənt/', definition: 'Able to withstand or recover quickly from difficult conditions.', example: 'He stayed resilient even after a hard workout.', note: 'Synonym: tough, adaptable', interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 },
+            { id: 'w2', word: 'Pragmatic', partOfSpeech: 'adjective', phonetic: '/præɡˈmæt.ɪk/', definition: 'Dealing with things sensibly and realistically in a practical way.', example: 'We need a pragmatic plan we can finish this week.', note: 'Results over theory', interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 },
+            { id: 'w3', word: 'Articulate', partOfSpeech: 'adjective', phonetic: '/ɑːrˈtɪk.jə.lət/', definition: 'Having the ability to speak fluently and clearly.', example: 'She gave an articulate explanation everyone understood.', note: 'Great speaking goal', interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 },
+            { id: 'w4', word: 'Momentum', partOfSpeech: 'noun', phonetic: '/moʊˈmen.təm/', definition: 'Strength gained by consistent motion or actions.', example: 'Studying daily builds unstoppable momentum.', note: 'Keep going once you start', interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 },
+            { id: 'w5', word: 'Steadfast', partOfSpeech: 'adjective', phonetic: '/ˈsted.fɑːst/', definition: 'Resolutely or dutifully firm and unwavering.', example: 'His steadfast discipline paid off in six months.', note: 'Calm, grounded strength', interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 },
+            { id: 'w6', word: 'Break the ice', partOfSpeech: 'phrase', phonetic: '/breɪk ðiː aɪs/', definition: 'To relieve tension and start a friendly conversation.', example: 'He told a quick joke to break the ice.', note: 'Very common idiom', interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 }
+        ];
+
+        const DEFAULT_HABITS = [
+            { id: 'h1', name: 'Review English Flashcards', category: 'Study', history: {} },
+            { id: 'h2', name: 'Drink 2.5L of Water', category: 'Health', history: {} },
+            { id: 'h3', name: 'Calisthenics Skill Session', category: 'Fitness', history: {} },
+            { id: 'h4', name: 'No Phone First 30 Min', category: 'Mindset', history: {} }
+        ];
+
+        const SKILL_TREES_DEF = [
+            {
+                id: 'planche', title: 'Push / Planche', color: 'terracotta',
+                levels: [
+                    { id: 'p1', name: 'Tuck Planche', target: '3 × 20s hold', cue: 'Protract scapula, lock elbows' },
+                    { id: 'p2', name: 'Advanced Tuck', target: '3 × 15s hold', cue: 'Flat back, hips shoulder height' },
+                    { id: 'p3', name: 'Straddle Planche', target: '3 × 10s hold', cue: 'Lean forward, squeeze glutes' },
+                    { id: 'p4', name: 'Full Planche', target: '1 × 8s hold', cue: 'Posterior pelvic tilt, hollow body' }
+                ]
+            },
+            {
+                id: 'frontlever', title: 'Pull / Front Lever & MU', color: 'sage',
+                levels: [
+                    { id: 'fl1', name: 'Tuck Front Lever', target: '3 × 20s hold', cue: 'Depress shoulders, straight arms' },
+                    { id: 'fl2', name: 'Adv Tuck FL', target: '3 × 15s hold', cue: 'Open hip angle, neutral spine' },
+                    { id: 'fl3', name: 'Straddle FL', target: '3 × 10s hold', cue: 'Lock knees, drive bar to hips' },
+                    { id: 'fl4', name: 'Full FL & Strict MU', target: '5s hold / 3 MU', cue: 'No kip, smooth transition' }
+                ]
+            },
+            {
+                id: 'core', title: 'Core / Dragon & Human Flag', color: 'ochre',
+                levels: [
+                    { id: 'c1', name: 'Hollow Body Hold', target: '3 × 45s hold', cue: 'Lower back glued to floor' },
+                    { id: 'c2', name: 'Dragon Flag Negatives', target: '4 × 5 reps (5s)', cue: 'Lower body as one straight plank' },
+                    { id: 'c3', name: 'Full Dragon Flag', target: '3 × 6 reps', cue: 'Glutes squeezed, minimal arch' },
+                    { id: 'c4', name: 'Straddle/Full Human Flag', target: '3 × 6s hold', cue: 'Push bottom arm, pull top arm' }
+                ]
+            },
+            {
+                id: 'hspu', title: 'Vertical / Handstand Push-Up', color: 'river',
+                levels: [
+                    { id: 'hs1', name: 'Wall Handstand', target: '3 × 60s hold', cue: 'Stacked wrists, shoulders, hips' },
+                    { id: 'hs2', name: 'Chest-to-Wall Negatives', target: '4 × 4 reps (4s)', cue: 'Elbows tucked, head forward' },
+                    { id: 'hs3', name: 'Strict Wall HSPU', target: '4 × 6 reps', cue: 'Full ROM to floor and lockout' },
+                    { id: 'hs4', name: 'Freestanding HSPU', target: '3 × 3 reps', cue: 'Active fingers for balance' }
+                ]
+            },
+            {
+                id: 'legs', title: 'Legs / Pistol & Nordic', color: 'sage',
+                levels: [
+                    { id: 'l1', name: 'Assisted Pistol Squat', target: '3 × 8 / leg', cue: 'Control descent, keep heel flat' },
+                    { id: 'l2', name: 'Full Pistol Squat', target: '4 × 6 / leg', cue: 'Straight opposite leg, upright torso' },
+                    { id: 'l3', name: 'Shrimp Squat', target: '3 × 6 / leg', cue: 'Touch back knee gently to floor' },
+                    { id: 'l4', name: 'Nordic Curl Eccentric', target: '4 × 5 reps (5s)', cue: 'Hips extended, slow hamstring brake' }
+                ]
+            }
+        ];
+
+        const CALI_PROGRAMS = {
+            ppl: {
+                title: 'Push / Pull / Legs Skill Split',
+                exercises: [
+                    { name: 'Tuck / Adv Tuck Planche', sets: '4 sets × 12–20s', tempo: 'Isometric', rest: '120s' },
+                    { name: 'Strict Wall HSPU / Negatives', sets: '4 sets × 5–8 reps', tempo: '3-1-X-0', rest: '120s' },
+                    { name: 'Tuck / Straddle Front Lever', sets: '4 sets × 12–18s', tempo: 'Isometric', rest: '120s' },
+                    { name: 'Weighted / Archer Pull-Ups', sets: '4 sets × 6–8 reps', tempo: '2-1-X-1', rest: '90s' },
+                    { name: 'Full Pistol / Shrimp Squats', sets: '3 sets × 6–8 / leg', tempo: '3-1-1-0', rest: '90s' }
+                ]
+            },
+            static: {
+                title: 'Static Holds Focus',
+                exercises: [
+                    { name: 'Wall Handstand Balance', sets: '5 sets × 30–60s', tempo: 'Isometric', rest: '60s' },
+                    { name: 'Planche Lean Hold', sets: '4 sets × 25s', tempo: 'Isometric', rest: '90s' },
+                    { name: 'Front Lever Hold', sets: '5 sets × 10–15s', tempo: 'Isometric', rest: '120s' },
+                    { name: 'L-Sit / V-Sit on Parallettes', sets: '4 sets × 20s', tempo: 'Isometric', rest: '75s' },
+                    { name: 'Hollow Body Rock', sets: '3 sets × 40s', tempo: 'Controlled', rest: '60s' }
+                ]
+            },
+            cond: {
+                title: 'Conditioning & Volume',
+                exercises: [
+                    { name: 'Explosive Chest-to-Bar Pull-Ups', sets: '4 sets × 8–10 reps', tempo: 'Explosive', rest: '90s' },
+                    { name: 'Ring / Parallel Bar Dips', sets: '4 sets × 12–15 reps', tempo: '2-0-1-0', rest: '75s' },
+                    { name: 'Dragon Flag Negatives', sets: '3 sets × 6 reps', tempo: '5s eccentric', rest: '90s' },
+                    { name: 'Nordic Hamstring Eccentrics', sets: '3 sets × 5 reps', tempo: '5s eccentric', rest: '90s' },
+                    { name: 'Burpee Muscle-Up / High Jump', sets: '3 sets × 10 reps', tempo: 'Fast', rest: '60s' }
+                ]
+            }
+        };
+
+        // Unified App State
+        let state = {
+            words: [],
+            meta: { streak: 0, lastStudyDate: null },
+            habits: [],
+            water: { goal: 2500, date: '', logs: [] },
+            cali: { skills: {}, logs: [] }
+        };
+
+        let supabaseClient = null;
+        let syncConfig = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY, enabled: false };
+        let syncTimeout = null;
+
+        let sessionQueue = [];
+        let currentCard = null;
+        let isFlipped = false;
+        let practiceAllMode = false;
+        let catSoundEnabled = true;
+        let currentCaliSplit = 'ppl';
+        let timerSeconds = 60;
+        let timerInitial = 60;
+        let timerInterval = null;
+        let confirmCallback = null;
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function init() {
+            loadLocalState();
+            loadSyncConfig();
+            initSupabase();
+            buildSessionQueue();
+            updateStats();
+            renderCurrentCard();
+            renderWordBank();
+            renderHabits();
+            renderWater();
+            renderSkillTrees();
+            renderCaliProgram();
+            renderCaliLogs();
+            setupKeyboardShortcuts();
+            setupConfirmModal();
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        words: parsed.words || JSON.parse(JSON.stringify(DEFAULT_WORDS)),
+                        meta: parsed.meta || { streak: 0, lastStudyDate: null },
+                        habits: parsed.habits || JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+                        water: parsed.water || { goal: 2500, date: getTodayStr(), logs: [] },
+                        cali: parsed.cali || { skills: {}, logs: [] }
+                    };
+                } else {
+                    state = {
+                        words: JSON.parse(JSON.stringify(DEFAULT_WORDS)),
+                        meta: { streak: 0, lastStudyDate: null },
+                        habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+                        water: { goal: 2500, date: getTodayStr(), logs: [] },
+                        cali: { skills: {}, logs: [] }
+                    };
+                }
+                if (state.water.date !== getTodayStr()) {
+                    state.water.date = getTodayStr();
+                    state.water.logs = [];
+                }
+                checkStreakValidity();
+            } catch (e) {
+                console.error('Failed to load local state:', e);
+            }
+        }
+
+        function saveState(shouldSync = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (shouldSync && supabaseClient && syncConfig.enabled) {
+                    clearTimeout(syncTimeout);
+                    syncTimeout = setTimeout(syncToSupabase, 800);
+                }
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        // ============================================================
+        // SUPABASE CLOUD SYNC FUNCTIONS
+        // Table: raed_acts_state (id text primary key, state_json jsonb, updated_at timestamptz)
+        // ============================================================
+        function loadSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_CFG_KEY);
+                if (raw) {
+                    syncConfig = JSON.parse(raw);
+                }
+                document.getElementById('cfg-sb-url').value = syncConfig.url || '';
+                document.getElementById('cfg-sb-key').value = syncConfig.key || '';
+                document.getElementById('cfg-sb-enabled').checked = Boolean(syncConfig.enabled);
+            } catch (e) {}
+        }
+
+        function initSupabase() {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (syncConfig.enabled && syncConfig.url && syncConfig.key && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(syncConfig.url, syncConfig.key);
+                    dot.className = 'w-2 h-2 rounded-full bg-sage-500';
+                    label.textContent = 'Supabase Ready';
+                    loadFromSupabase(true);
+                } catch (e) {
+                    supabaseClient = null;
+                    dot.className = 'w-2 h-2 rounded-full bg-terracotta-500';
+                    label.textContent = 'Sync Error';
+                }
+            } else {
+                supabaseClient = null;
+                dot.className = 'w-2 h-2 rounded-full bg-ochre-500';
+                label.textContent = 'Local Mode';
+            }
+        }
+
+        async function syncToSupabase() {
+            if (!supabaseClient || !syncConfig.enabled) return false;
+            try {
+                const { error } = await supabaseClient
+                    .from('raed_acts_state')
+                    .upsert({
+                        id: 'raed_default',
+                        state_json: state,
+                        updated_at: new Date().toISOString()
+                    });
+                if (error) throw error;
+                document.getElementById('sync-label').textContent = 'Supabase Synced';
+                document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-sage-400';
+                return true;
+            } catch (err) {
+                console.error('Supabase upsert failed:', err);
+                document.getElementById('sync-label').textContent = 'Sync Failed';
+                document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-terracotta-500';
+                return false;
+            }
+        }
+
+        async function loadFromSupabase(silent = false) {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('raed_acts_state')
+                    .select('state_json')
+                    .eq('id', 'raed_default')
+                    .maybeSingle();
+                if (error) throw error;
+                if (data && data.state_json) {
+                    state = data.state_json;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    buildSessionQueue();
+                    updateStats();
+                    renderCurrentCard();
+                    renderWordBank();
+                    renderHabits();
+                    renderWater();
+                    renderSkillTrees();
+                    renderCaliLogs();
+                    document.getElementById('sync-label').textContent = 'Supabase Synced';
+                    if (!silent) showToast('Pulled latest progress from Supabase!', 'success');
+                }
+            } catch (err) {
+                console.error('Supabase pull failed:', err);
+                if (!silent) showToast('Could not pull from Supabase. Check credentials.', 'error');
+            }
+        }
+
+        function openSyncModal() {
+            const m = document.getElementById('sync-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeSyncModal() {
+            const m = document.getElementById('sync-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function saveSupabaseConfig() {
+            syncConfig.url = document.getElementById('cfg-sb-url').value.trim();
+            syncConfig.key = document.getElementById('cfg-sb-key').value.trim();
+            syncConfig.enabled = document.getElementById('cfg-sb-enabled').checked;
+            localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+            initSupabase();
+            showToast('Cloud sync settings saved.', 'success');
+        }
+        async function manualPushSupabase() {
+            saveSupabaseConfig();
+            const ok = await syncToSupabase();
+            if (ok) showToast('Synced to Supabase!', 'success');
+            else showToast('Push failed — verify URL, key & table.', 'error');
+        }
+        async function manualPullSupabase() {
+            saveSupabaseConfig();
+            await loadFromSupabase(false);
+        }
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        function switchTab(tab) {
+            const tabs = ['study', 'words', 'habits', 'water', 'calisthenics', 'guide'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const db = document.getElementById(`nav-${t}`);
+                const mb = document.getElementById(`mnav-${t}`);
+                if (db) {
+                    db.className = t === tab
+                        ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 bg-terracotta-500 text-loam-950'
+                        : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stonewarm hover:text-bone';
+                }
+                if (mb) {
+                    mb.className = t === tab
+                        ? 'mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition bg-terracotta-500 text-loam-950'
+                        : 'mnav-btn px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-medium transition text-stonewarm';
+                }
+            });
+            if (tab === 'study') { updateStats(); renderCurrentCard(); }
+            if (tab === 'words') renderWordBank();
+            if (tab === 'habits') renderHabits();
+            if (tab === 'water') renderWater();
+        }
+
+        // ============================================================
+        // FLASHCARDS (SM-2) & WORD BANK
+        // ============================================================
+        function checkStreakValidity() {
+            if (!state.meta.lastStudyDate) return;
+            const diff = Math.round((new Date(getTodayStr()) - new Date(state.meta.lastStudyDate)) / 86400000);
+            if (diff > 1) state.meta.streak = 0;
+        }
+        function markStudiedToday() {
+            const todayStr = getTodayStr();
+            if (state.meta.lastStudyDate === todayStr) return;
+            if (state.meta.lastStudyDate) {
+                const diff = Math.round((new Date(todayStr) - new Date(state.meta.lastStudyDate)) / 86400000);
+                state.meta.streak = diff === 1 ? state.meta.streak + 1 : 1;
+            } else state.meta.streak = 1;
+            state.meta.lastStudyDate = todayStr;
+        }
+        function getNextInterval(card, quality) {
+            let reps = card.reps || 0, interval = card.interval || 0, ease = card.ease || 2.5;
+            if (quality === 1) return { interval: 0, reps: 0, ease: Math.max(1.3, ease - 0.2), label: '< 10m', reQueue: true };
+            if (quality === 2) { const n = reps === 0 ? 1 : Math.max(1, Math.round(interval * 1.2)); return { interval: n, reps: reps + 1, ease: Math.max(1.3, ease - 0.15), label: `${n}d`, reQueue: false }; }
+            if (quality === 3) { const n = reps === 0 ? 1 : (reps === 1 ? 3 : Math.round(interval * ease)); return { interval: n, reps: reps + 1, ease, label: `${n}d`, reQueue: false }; }
+            const n = reps === 0 ? 4 : (reps === 1 ? 7 : Math.round(interval * ease * 1.3));
+            return { interval: n, reps: reps + 1, ease: ease + 0.15, label: `${n}d`, reQueue: false };
+        }
+        function buildSessionQueue() {
+            const now = Date.now();
+            sessionQueue = practiceAllMode ? [...state.words] : state.words.filter(w => !w.dueDate || w.dueDate <= now);
+            currentCard = sessionQueue.length > 0 ? sessionQueue[0] : null;
+            isFlipped = false;
+        }
+        function togglePracticeAll() { practiceAllMode = !practiceAllMode; buildSessionQueue(); renderCurrentCard(); }
+        function enablePracticeAll() { practiceAllMode = true; buildSessionQueue(); renderCurrentCard(); }
+
+        function updateStats() {
+            const now = Date.now();
+            document.getElementById('stat-due').textContent = state.words.filter(w => !w.dueDate || w.dueDate <= now).length;
+            document.getElementById('stat-total').textContent = state.words.length;
+            document.getElementById('stat-streak').textContent = state.meta.streak;
+            document.getElementById('stat-mastered').textContent = state.words.filter(w => (w.interval || 0) >= 21).length;
+        }
+        function renderCurrentCard() {
+            const area = document.getElementById('flashcard-area'), complete = document.getElementById('study-complete');
+            document.getElementById('toggle-practice-btn').textContent = practiceAllMode ? 'Back to Due Queue' : 'Practice All Words';
+            document.getElementById('session-badge').innerHTML = practiceAllMode
+                ? `<span class="w-1.5 h-1.5 rounded-full bg-sage-400"></span> Practice All`
+                : `<span class="w-1.5 h-1.5 rounded-full bg-terracotta-500"></span> Due Queue`;
+            if (!currentCard) {
+                area.classList.add('hidden'); complete.classList.remove('hidden');
+                document.getElementById('session-progress').textContent = '';
+                return;
+            }
+            area.classList.remove('hidden'); complete.classList.add('hidden');
+            document.getElementById('session-progress').textContent = `${sessionQueue.length} left`;
+            isFlipped = false;
+            document.getElementById('card-inner').classList.remove('is-flipped');
+            document.getElementById('show-answer-btn').classList.remove('hidden');
+            document.getElementById('rating-buttons').classList.add('hidden');
+
+            document.getElementById('fc-front-pos').textContent = currentCard.partOfSpeech || 'word';
+            document.getElementById('fc-word').textContent = currentCard.word;
+            document.getElementById('fc-phonetic').textContent = currentCard.phonetic || '';
+            document.getElementById('fc-back-word').textContent = currentCard.word;
+            document.getElementById('fc-back-pos').textContent = currentCard.partOfSpeech || 'word';
+            document.getElementById('fc-definition').textContent = currentCard.definition;
+
+            const exWrap = document.getElementById('fc-example-wrap');
+            if (currentCard.example) { exWrap.classList.remove('hidden'); document.getElementById('fc-example').textContent = `"${currentCard.example}"`; }
+            else exWrap.classList.add('hidden');
+
+            const noteWrap = document.getElementById('fc-note-wrap');
+            if (currentCard.note) { noteWrap.classList.remove('hidden'); document.getElementById('fc-note').textContent = currentCard.note; }
+            else noteWrap.classList.add('hidden');
+
+            document.getElementById('int-again').textContent = getNextInterval(currentCard, 1).label;
+            document.getElementById('int-hard').textContent = getNextInterval(currentCard, 2).label;
+            document.getElementById('int-good').textContent = getNextInterval(currentCard, 3).label;
+            document.getElementById('int-easy').textContent = getNextInterval(currentCard, 4).label;
+        }
+        function flipCard() {
+            if (!currentCard) return;
+            isFlipped = !isFlipped;
+            document.getElementById('card-inner').classList.toggle('is-flipped', isFlipped);
+            document.getElementById('show-answer-btn').classList.toggle('hidden', isFlipped);
+            document.getElementById('rating-buttons').classList.toggle('hidden', !isFlipped);
+        }
+        function rateCard(q) {
+            if (!currentCard) return;
+            const res = getNextInterval(currentCard, q);
+            const idx = state.words.findIndex(w => w.id === currentCard.id);
+            if (idx !== -1) {
+                state.words[idx].interval = res.interval;
+                state.words[idx].reps = res.reps;
+                state.words[idx].ease = res.ease;
+                state.words[idx].dueDate = res.reQueue ? Date.now() : Date.now() + res.interval * 86400000;
+            }
+            markStudiedToday();
+            saveState();
+            sessionQueue.shift();
+            if (res.reQueue) sessionQueue.splice(Math.min(2, sessionQueue.length), 0, currentCard);
+            currentCard = sessionQueue[0] || null;
+            updateStats();
+            renderCurrentCard();
+        }
+        function speakCurrentWord() { if (currentCard) speakText(currentCard.word); }
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', e => {
+                if (document.getElementById('tab-study').classList.contains('hidden')) return;
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+                else if (isFlipped && ['1', '2', '3', '4'].includes(e.key)) rateCard(Number(e.key));
+            });
+        }
+
+        function handleSaveWord(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const word = document.getElementById('input-word').value.trim();
+            const def = document.getElementById('input-definition').value.trim();
+            if (!word || !def) return;
+            const obj = {
+                word,
+                partOfSpeech: document.getElementById('input-pos').value,
+                phonetic: document.getElementById('input-phonetic').value.trim(),
+                definition: def,
+                example: document.getElementById('input-example').value.trim(),
+                note: document.getElementById('input-note').value.trim()
+            };
+            if (id) {
+                const i = state.words.findIndex(w => w.id === id);
+                if (i !== -1) state.words[i] = { ...state.words[i], ...obj };
+                showToast(`Updated "${word}"`, 'success');
+            } else {
+                state.words.unshift({ id: 'w_' + Date.now(), ...obj, interval: 0, ease: 2.5, reps: 0, dueDate: Date.now() - 1000 });
+                showToast(`Added "${word}"`, 'success');
+            }
+            saveState(); resetForm(); buildSessionQueue(); updateStats(); renderWordBank();
+        }
+        function editWord(id) {
+            const w = state.words.find(x => x.id === id); if (!w) return;
+            document.getElementById('edit-id').value = w.id;
+            document.getElementById('input-word').value = w.word;
+            document.getElementById('input-pos').value = w.partOfSpeech || 'noun';
+            document.getElementById('input-phonetic').value = w.phonetic || '';
+            document.getElementById('input-definition').value = w.definition;
+            document.getElementById('input-example').value = w.example || '';
+            document.getElementById('input-note').value = w.note || '';
+            document.getElementById('form-heading').textContent = `Edit "${w.word}"`;
+            document.getElementById('submit-word-btn').textContent = 'Save Changes';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function resetForm() {
+            document.getElementById('word-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-heading').textContent = 'Add a New Word';
+            document.getElementById('submit-word-btn').textContent = '+ Add to Deck';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+        function requestDeleteWord(id) {
+            const w = state.words.find(x => x.id === id); if (!w) return;
+            openConfirmModal(`Delete "${w.word}"?`, 'Removes this word permanently.', () => {
+                state.words = state.words.filter(x => x.id !== id);
+                saveState(); buildSessionQueue(); updateStats(); renderWordBank();
+            });
+        }
+        function getWordStatus(w) {
+            if (!w.reps) return 'new';
+            if (w.interval >= 21) return 'mastered';
+            if (w.interval >= 4) return 'review';
+            return 'learning';
+        }
+        function renderWordBank() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const f = document.getElementById('filter-status').value;
+            const list = state.words.filter(w => (f === 'all' || getWordStatus(w) === f) && (!q || w.word.toLowerCase().includes(q) || w.definition.toLowerCase().includes(q)));
+            document.getElementById('word-bank-count').textContent = `${state.words.length} words total`;
+            const tbody = document.getElementById('word-bank-body');
+            if (!list.length) { tbody.innerHTML = ''; document.getElementById('word-bank-empty').classList.remove('hidden'); return; }
+            document.getElementById('word-bank-empty').classList.add('hidden');
+            const styles = {
+                new: 'bg-loam-950 text-stonewarm border-loam-700',
+                learning: 'bg-ochre-500/15 text-ochre-400 border-ochre-500/40',
+                review: 'bg-river-500/15 text-river-400 border-river-500/40',
+                mastered: 'bg-sage-500/15 text-sage-400 border-sage-500/40'
+            };
+            tbody.innerHTML = list.map(w => {
+                const s = getWordStatus(w);
+                const due = (!w.dueDate || w.dueDate <= Date.now()) ? '<span class="text-terracotta-400 font-medium">Due now</span>' : `In ${Math.ceil((w.dueDate - Date.now()) / 86400000)}d`;
+                return `<tr class="hover:bg-loam-850/60 transition">
+                    <td class="py-3 pr-4"><div class="font-semibold text-bone">${esc(w.word)}</div><div class="text-[11px] text-stonewarm uppercase">${esc(w.partOfSpeech || '')}</div></td>
+                    <td class="py-3 px-4 text-stonewarm hidden md:table-cell max-w-xs truncate">${esc(w.definition)}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize border ${styles[s]}">${s}</span></td>
+                    <td class="py-3 px-4 text-xs text-stonewarm hidden sm:table-cell">${due}</td>
+                    <td class="py-3 pl-4 text-right whitespace-nowrap">
+                        <button onclick="editWord('${w.id}')" class="px-2 py-1 text-xs text-bone hover:text-ochre-400">Edit</button>
+                        <button onclick="requestDeleteWord('${w.id}')" class="px-2 py-1 text-xs text-terracotta-400 hover:text-terracotta-300">Del</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        function exportData() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `raed-acts-backup-${getTodayStr()}.json`; a.click();
+            showToast('Backup exported!', 'success');
+        }
+        function importData(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const p = JSON.parse(ev.target.result);
+                    if (Array.isArray(p.words)) { state = p; saveState(); init(); showToast('Backup imported!', 'success'); }
+                } catch { showToast('Invalid JSON file', 'error'); }
+            };
+            r.readAsText(f);
+        }
+
+        // ============================================================
+        // HABIT TRACKER + CAT ANIMATION
+        // ============================================================
+        function handleAddHabit(e) {
+            e.preventDefault();
+            const name = document.getElementById('habit-name-input').value.trim();
+            const category = document.getElementById('habit-cat-input').value;
+            if (!name) return;
+            state.habits.push({ id: 'h_' + Date.now(), name, category, history: {} });
+            document.getElementById('habit-name-input').value = '';
+            saveState();
+            renderHabits();
+            showToast(`Added habit "${name}"`, 'success');
+        }
+        function toggleHabit(id) {
+            const h = state.habits.find(x => x.id === id); if (!h) return;
+            const today = getTodayStr();
+            const nextVal = !h.history[today];
+            h.history[today] = nextVal;
+            saveState();
+            renderHabits();
+            if (nextVal) {
+                const msgs = ['Purr-fect! Habit done!', 'Meow! Awesome job, Raed!', 'High paw! Keep going!', 'Streak powered up!'];
+                const m = msgs[Math.floor(Math.random() * msgs.length)];
+                triggerCatCelebration(m, `Completed: ${h.name}`);
+            }
+        }
+        function deleteHabit(id) {
+            state.habits = state.habits.filter(h => h.id !== id);
+            saveState();
+            renderHabits();
+        }
+        function getHabitStreak(h) {
+            let streak = 0;
+            const d = new Date();
+            if (!h.history[getTodayStr()]) d.setDate(d.getDate() - 1);
+            for (let i = 0; i < 60; i++) {
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                if (h.history[key]) { streak++; d.setDate(d.getDate() - 1); }
+                else break;
+            }
+            return streak;
+        }
+        function renderHabits() {
+            const today = getTodayStr();
+            const doneCount = state.habits.filter(h => h.history[today]).length;
+            const total = state.habits.length;
+            const pct = total ? Math.round((doneCount / total) * 100) : 0;
+            document.getElementById('habit-progress-text').textContent = `${doneCount} / ${total} done (${pct}%)`;
+            document.getElementById('habit-progress-bar').style.width = `${pct}%`;
+
+            const last7 = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(); d.setDate(d.getDate() - i);
+                last7.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+            }
+
+            document.getElementById('habits-grid').innerHTML = state.habits.map(h => {
+                const done = Boolean(h.history[today]);
+                const streak = getHabitStreak(h);
+                const dots = last7.map(k => `<span class="w-2.5 h-2.5 rounded-full ${h.history[k] ? 'bg-sage-500' : 'bg-loam-950 border border-loam-700'}" title="${k}"></span>`).join('');
+                return `
+                    <div class="bg-loam-800 border ${done ? 'border-sage-500/60' : 'border-loam-700'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+                        <div class="flex items-start justify-between gap-3">
+                            <button onclick="toggleHabit('${h.id}')" class="flex items-start gap-3 text-left flex-1 group">
+                                <span class="mt-0.5 w-6 h-6 shrink-0 rounded-lg border-2 flex items-center justify-center transition ${done ? 'bg-sage-500 border-sage-500 text-loam-950' : 'border-loam-600 group-hover:border-sage-400'}">
+                                    ${done ? '✓' : ''}
+                                </span>
+                                <div>
+                                    <div class="font-bold ${done ? 'text-sage-400 line-through' : 'text-bone'}">${esc(h.name)}</div>
+                                    <span class="text-[11px] uppercase tracking-wider text-stonewarm">${esc(h.category)}</span>
+                                </div>
+                            </button>
+                            <button onclick="deleteHabit('${h.id}')" class="text-stonewarm hover:text-terracotta-400 text-xs">&times;</button>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-loam-700/60">
+                            <div class="flex items-center gap-1.5">${dots}</div>
+                            <span class="text-xs font-semibold text-ochre-400">${streak}d streak</span>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+        function toggleCatSound() {
+            catSoundEnabled = !catSoundEnabled;
+            document.getElementById('cat-sound-btn').textContent = `Sound: ${catSoundEnabled ? 'ON' : 'OFF'}`;
+        }
+        function playChime() {
+            if (!catSoundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = ctx.currentTime;
+
+                // Deep gravelly masculine meow/growl carrier (sawtooth) + sub-growl (triangle)
+                const oscMain = ctx.createOscillator();
+                const oscSub = ctx.createOscillator();
+                const lfo = ctx.createOscillator();
+                const lfoGain = ctx.createGain();
+                const filter = ctx.createBiquadFilter();
+                const masterGain = ctx.createGain();
+
+                // Carrier frequencies: 195Hz sweeping down to 98Hz
+                oscMain.type = 'sawtooth';
+                oscMain.frequency.setValueAtTime(195, now);
+                oscMain.frequency.exponentialRampToValueAtTime(210, now + 0.08);
+                oscMain.frequency.exponentialRampToValueAtTime(98, now + 0.58);
+
+                oscSub.type = 'triangle';
+                oscSub.frequency.setValueAtTime(98, now);
+                oscSub.frequency.exponentialRampToValueAtTime(52, now + 0.58);
+
+                // Gritty vibrato/growl modulation
+                lfo.type = 'sawtooth';
+                lfo.frequency.setValueAtTime(26, now);
+                lfoGain.gain.setValueAtTime(11, now);
+                lfo.connect(lfoGain);
+                lfoGain.connect(oscMain.frequency);
+
+                // Lowpass filter sweep for vocal formant meow texture
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(920, now);
+                filter.frequency.exponentialRampToValueAtTime(520, now + 0.25);
+                filter.frequency.exponentialRampToValueAtTime(240, now + 0.58);
+                filter.Q.setValueAtTime(4.2, now);
+
+                // Amplitude envelope: fierce attack, throaty sustain, sharp taper
+                masterGain.gain.setValueAtTime(0.001, now);
+                masterGain.gain.linearRampToValueAtTime(0.18, now + 0.06);
+                masterGain.gain.exponentialRampToValueAtTime(0.12, now + 0.34);
+                masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+
+                oscMain.connect(filter);
+                oscSub.connect(filter);
+                filter.connect(masterGain);
+                masterGain.connect(ctx.destination);
+
+                oscMain.start(now);
+                oscSub.start(now);
+                lfo.start(now);
+
+                oscMain.stop(now + 0.64);
+                oscSub.stop(now + 0.64);
+                lfo.stop(now + 0.64);
+            } catch {}
+        }
+        let catTimer = null;
+        function triggerCatCelebration(title, sub) {
+            const ov = document.getElementById('cat-overlay');
+            const card = document.getElementById('cat-card');
+            document.getElementById('cat-message').textContent = title;
+            document.getElementById('cat-submessage').textContent = sub;
+            ov.classList.remove('hidden'); ov.classList.add('flex');
+            card.classList.remove('cat-overlay-active');
+            void card.offsetWidth;
+            card.classList.add('cat-overlay-active');
+            playChime();
+            clearTimeout(catTimer);
+            catTimer = setTimeout(() => { ov.classList.add('hidden'); ov.classList.remove('flex'); }, 2200);
+        }
+
+        // ============================================================
+        // WATER DRINKER
+        // ============================================================
+        function getTotalWater() { return state.water.logs.reduce((s, l) => s + l.ml, 0); }
+        function addWater(ml, label = 'Drink') {
+            const prevPct = Math.floor((getTotalWater() / state.water.goal) * 100);
+            state.water.logs.unshift({ id: 'wl_' + Date.now(), ml, label, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            saveState();
+            renderWater();
+            const newPct = Math.floor((getTotalWater() / state.water.goal) * 100);
+            if (prevPct < 100 && newPct >= 100) triggerCatCelebration('Hydration Goal Crushed!', '100% of your daily water tank filled!');
+            else if (prevPct < 75 && newPct >= 75) showToast('75% hydrated! Almost there!', 'success');
+            else if (prevPct < 50 && newPct >= 50) showToast('Halfway to your water goal!', 'success');
+        }
+        function addCustomWater() {
+            const v = parseInt(document.getElementById('custom-water-ml').value, 10);
+            if (v > 0) { addWater(v, 'Custom'); document.getElementById('custom-water-ml').value = ''; }
+        }
+        function undoLastWater() {
+            if (state.water.logs.length) { state.water.logs.shift(); saveState(); renderWater(); }
+        }
+        function updateWaterGoal(val) {
+            const g = Math.max(500, parseInt(val, 10) || 2500);
+            state.water.goal = g; saveState(); renderWater();
+        }
+        function renderWater() {
+            const total = getTotalWater();
+            const goal = state.water.goal || 2500;
+            const pct = Math.min(100, Math.round((total / goal) * 100));
+            document.getElementById('water-fill').style.height = `${pct}%`;
+            document.getElementById('water-pct-display').textContent = `${pct}%`;
+            document.getElementById('water-current-ml').textContent = total.toLocaleString();
+            document.getElementById('water-goal-ml').textContent = goal.toLocaleString();
+            document.getElementById('water-goal-input').value = goal;
+            document.getElementById('water-status-msg').textContent = pct >= 100 ? 'Goal reached! Great hydration.' : `${(goal - total).toLocaleString()} ml left to reach your goal.`;
+            const list = document.getElementById('water-log-list');
+            list.innerHTML = state.water.logs.length
+                ? state.water.logs.map(l => `<div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-loam-950 border border-loam-700/70 text-xs">
+                    <span class="text-bone font-medium">+${l.ml} ml <span class="text-stonewarm font-normal">(${esc(l.label)})</span></span>
+                    <span class="text-stonewarm font-mono">${l.time}</span>
+                </div>`).join('')
+                : '<p class="text-xs text-stonewarm py-4 text-center">No drinks logged today yet.</p>';
+        }
+
+        // ============================================================
+        // ADVANCED CALISTHENICS TRAINER
+        // ============================================================
+        function cycleSkill(levelId) {
+            const cur = state.cali.skills[levelId] || 0; // 0: locked, 1: current, 2: mastered
+            state.cali.skills[levelId] = (cur + 1) % 3;
+            saveState();
+            renderSkillTrees();
+        }
+        function renderSkillTrees() {
+            const badges = ['bg-loam-950 text-stonewarm border-loam-700', 'bg-ochre-500/20 text-ochre-400 border-ochre-500/50', 'bg-sage-500/20 text-sage-400 border-sage-500/50'];
+            const labels = ['Locked', 'Current', 'Mastered'];
+            document.getElementById('skill-trees-grid').innerHTML = SKILL_TREES_DEF.map(t => `
+                <div class="bg-loam-800 border border-loam-700 rounded-2xl p-5 flex flex-col gap-3">
+                    <h4 class="font-bold text-bone text-sm">${t.title}</h4>
+                    <div class="space-y-2">
+                        ${t.levels.map(l => {
+                            const s = state.cali.skills[l.id] || 0;
+                            return `<button onclick="cycleSkill('${l.id}')" class="w-full text-left p-2.5 rounded-xl border ${badges[s]} transition hover:opacity-90">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-xs text-bone">${l.name}</span>
+                                    <span class="text-[10px] font-bold uppercase">${labels[s]}</span>
+                                </div>
+                                <div class="text-[11px] text-stonewarm mt-0.5">${l.target} • ${l.cue}</div>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        function setCaliSplit(split) {
+            currentCaliSplit = split;
+            ['ppl', 'static', 'cond'].forEach(k => {
+                document.getElementById(`split-${k}`).className = k === split
+                    ? 'cali-split-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-500 text-loam-950 transition'
+                    : 'cali-split-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-loam-900 text-stonewarm hover:text-bone border border-loam-700 transition';
+            });
+            renderCaliProgram();
+        }
+        function renderCaliProgram() {
+            const p = CALI_PROGRAMS[currentCaliSplit];
+            document.getElementById('workout-title').textContent = p.title;
+            document.getElementById('workout-exercises').innerHTML = p.exercises.map(ex => `
+                <div class="p-3.5 rounded-xl bg-loam-950 border border-loam-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="font-semibold text-bone text-sm">${ex.name}</div>
+                        <div class="text-xs text-stonewarm">${ex.sets} • Tempo: ${ex.tempo}</div>
+                    </div>
+                    <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-loam-800 text-ochre-400 border border-loam-700 self-start sm:self-center">Rest ${ex.rest}</span>
+                </div>
+            `).join('');
+        }
+        function logCaliSet(e) {
+            e.preventDefault();
+            const ex = document.getElementById('cali-log-ex').value.trim();
+            const detail = document.getElementById('cali-log-detail').value.trim();
+            if (!ex || !detail) return;
+            state.cali.logs.unshift({ id: 'cl_' + Date.now(), ex, detail, date: getTodayStr() });
+            document.getElementById('cali-log-ex').value = '';
+            document.getElementById('cali-log-detail').value = '';
+            saveState();
+            renderCaliLogs();
+            showToast('Set logged!', 'success');
+        }
+        function renderCaliLogs() {
+            const el = document.getElementById('cali-log-list');
+            el.innerHTML = state.cali.logs.length
+                ? state.cali.logs.slice(0, 20).map(l => `<div class="px-3 py-2 rounded-xl bg-loam-950 border border-loam-700/70 flex justify-between items-center text-xs">
+                    <div><span class="font-semibold text-bone">${esc(l.ex)}</span> <span class="text-sage-400 ml-1">${esc(l.detail)}</span></div>
+                    <span class="text-[10px] text-stonewarm font-mono">${l.date}</span>
+                </div>`).join('')
+                : '<p class="text-xs text-stonewarm text-center py-6">No sets logged yet.</p>';
+        }
+
+        // Built-in Rest / Hold Timer
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+        }
+        function setTimerPreset(sec) {
+            clearInterval(timerInterval); timerInterval = null;
+            timerInitial = sec; timerSeconds = sec;
+            document.getElementById('timer-toggle-btn').textContent = 'Start';
+            updateTimerDisplay();
+        }
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle-btn');
+            if (timerInterval) {
+                clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Start';
+            } else {
+                btn.textContent = 'Pause';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+                    else {
+                        clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Start';
+                        playChime(); showToast('Timer finished!', 'success');
+                    }
+                }, 1000);
+            }
+        }
+        function resetTimer() { setTimerPreset(timerInitial); }
+
+        // Modals & Helpers
+        function setupConfirmModal() {
+            document.getElementById('confirm-cancel').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
+            document.getElementById('confirm-ok').addEventListener('click', () => {
+                if (confirmCallback) confirmCallback();
+                document.getElementById('confirm-modal').classList.add('hidden');
+            });
+        }
+        function openConfirmModal(t, m, cb) {
+            document.getElementById('confirm-title').textContent = t;
+            document.getElementById('confirm-message').textContent = m;
+            confirmCallback = cb;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl transition-all duration-300 bg-loam-800 ${type === 'error' ? 'border-terracotta-500 text-terracotta-400' : 'border-sage-500/60 text-bone'}`;
+            el.textContent = msg; c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
+        }
+        function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
